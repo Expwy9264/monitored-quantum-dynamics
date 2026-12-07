@@ -7,3 +7,5 @@ Version 2.0.0 (paper revision): the numerical results are unchanged. Three check
 Version 3.0.0 (PRX Quantum revision): the numerical results and the three fixes are unchanged. The paper and the Supplemental Material were revised; the new Supplementary-Material.pdf includes the verification records. The release is v3.0.0 at https://github.com/Expwy9264/monitored-quantum-dynamics.
 
 Version 3.0.1 (final mathematical repair): the proof of Lemma H.1 in Appendix H is repaired; the theorem statements are unchanged. The low-variance split is now \(V<M^{3/4}\) with a Hellinger-affinity argument; the high-variance case uses Berry--Esseen with error \(M^{-1/8}\). The scripts, CSV values, and figures are unchanged. The release is v3.0.1 at https://github.com/Expwy9264/monitored-quantum-dynamics/releases/tag/v3.0.1.
+
+Version 3.0.2 (final submission): the explicit Eq. (12) derivation and Theorem 4.2 conditional-amplitude derivation are added; `instrument_rates.py` now checks the r=0, r=0.20, r=0.5 boundaries. The formulas and all numerical values are unchanged. The release is v3.0.2 at https://github.com/Expwy9264/monitored-quantum-dynamics/releases/tag/v3.0.2.
