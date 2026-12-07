@@ -28,6 +28,9 @@ The release archive is `reproduction-code-and-data-v3.0.1.zip`, SHA-256
 105C7286AA28FD92CFA0F7AE07A79B6FE3F2F5D7FE955294F4E2D81A87597CB8
 ```
 
+The archive keeps the legacy filename `Supplementary-Material.pdf` for the same 5-page supplement
+that is delivered as `Supplemental-Material.pdf` at the top level.
+
 ---
 
 ## 2. Requirements
