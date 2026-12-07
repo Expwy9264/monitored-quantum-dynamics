@@ -1,0 +1,2413 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1.04in,vmargin=0.96in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{assumption}{Assumption}[section]
+\newtheorem{remark}{Remark}[section]
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\dd}{\mathrm d}
+\graphicspath{{figures/}}
+\title{Energy-constrained certification of\\ monitored quantum dynamics}
+\author{Yue Wang\\[2pt]\small Sichuan University}
+\date{}
+\hypersetup{pdftitle={Energy-constrained certification of monitored quantum dynamics},
+            pdfauthor={Yue Wang}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+How should a monitored quantum device spend a fixed mean probe energy to certify that it still
+works? We study this question for memoryless monitored instruments on a finite-dimensional input
+support, with trace-matched branches and exact branch readout by energy-optimal frontier probes.
+The mean input energy is constrained at every call, averaged over observation histories separately
+under each hypothesis. Our first result is an exact classical reduction: at every finite horizon,
+the optimal Bayes risk of arbitrary adaptive quantum strategies equals that of a controlled
+classical experiment in which an action of budget $e$ produces an informative record with
+probability $g(e)$, the opportunity curve, and otherwise an erasure (Theorem~2.1). For two
+common-support fault laws we determine the optimal Bayes error exponent exactly; it is the minimum
+of two directional exponents, and it jumps at zero budget exactly when $g(0)>0$ and
+$g(0)<g(B)$ (Theorem~2.2). For finitely many laws a single policy meets every
+hypothesis-specific budget and attains the minimum pairwise exponent (Theorem~2.3). We then
+analyze a fixed-gain bosonic amplifier. The conditional dark-record energy grows as the inverse
+square of the amplitude tolerance, while the joint energy obeys a two-sided bound and grows only
+as the square root of the logarithm of the inverse tolerance, uniformly in the horizon
+(Theorems~4.1--4.2); a finite linear program gives the optimal finite-horizon strategy for the
+one-count erasure model (Theorems~5.1--5.3). The two parts share the resource logic---energy buys
+the probability of a useful record, adaptive control decides where to spend it---but are
+mathematically independent. We state the assumptions and separate exact statements from order
+statements and numerical benchmarks.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A monitored quantum device may fail quietly. A reset, a correction, or a feedback step can leave
+the intended computational subspace and reveal the fault only on a measurement record that
+triggers the correction. Certifying that the device still works therefore means distinguishing
+fault laws from the statistics of such records, under the energy budget that the experiment can
+afford. The question is quantitative: how much mean probe energy is needed, and how should
+adaptive feedback spend it?
+
+\paragraph{The limitation of independent probes.}
+A natural experiment uses independent probes of a fixed energy, one per call. If the informative
+record is rare, most calls are wasted; increasing the energy can raise the record probability, but
+the best experiment need not spend the same energy on every history. The records that decide
+between two fault laws may be concentrated on a small set of histories, and a controller that
+recognizes those histories can spend the peak probe there and save energy elsewhere. This is the
+resource trade-off studied here: a fixed peak support and a mean input-energy cap at each call.
+
+\paragraph{Energy, feedback, and hypothesis-specific budgets.}
+We impose the mean-energy constraint at every call, averaged over observation histories
+\emph{separately under each hypothesis}. The separation is essential: the controller's decisions
+depend on the observed records, so a budget that holds only after averaging over hypotheses could
+be violated on exactly the histories that carry the evidence. The basic object is the
+\emph{opportunity curve}
+\begin{equation}
+ g(e)=\max_{\rho:\ \Tr H\rho\le e}\Tr F\rho,
+\end{equation}
+the largest probability of an informative record attainable by a signal input of mean energy $e$.
+References, quantum memory, adaptive controls with classical outcomes, and a terminal measurement
+are allowed. Only the signal input energy is charged; preparation, reset, reference, and readout
+resources are accounted for separately.
+
+\paragraph{What existing theory does not cover.}
+Controlled sensing with action costs characterizes the best error exponent when each action has a
+fixed cost \cite{nitin,hayashi}. Energy-constrained channel discrimination formulates the problem
+with a total or average energy budget \cite{wilde}, gives exact reductions for environment-seizable
+bosonic dephasing channels \cite{huang}, and gives upper bounds for fully adaptive bosonic
+protocols \cite{hsingh}. The optimal region of pairwise exponents under a family of expected
+budget constraints is characterized in classical sequential testing by Hsu and Wang
+\cite{hsuwang}. None of these results treats the object that matters for a monitored instrument:
+an energy-dependent opportunity curve, a trace-matched branch, and a mean budget imposed at every
+call under every hypothesis. In particular, the zero-budget discontinuity of the present model is
+not visible in a fixed-cost controlled-sensing problem.
+
+\paragraph{An instrument-level reduction.}
+For memoryless instruments with trace-matched branches and exact branch readout by an
+energy-optimal frontier probe, we prove that the optimal Bayes risk of arbitrary adaptive quantum
+strategies equals that of a controlled classical experiment at every finite horizon
+(Theorem~\ref{thm:reduction}). An action of budget $e$ produces an opportunity with probability
+$g(e)$; on an opportunity the experiment reports the fault mark; otherwise it reports an erasure.
+The reduction covers references, quantum memory, feed-forward, and terminal decisions, and it
+preserves the hypothesis-specific roundwise budgets. It is an instrument-level extension of the
+exact reduction of adaptive strategies to randomized classical tests established by Huang, Lami,
+and Wilde \cite[Eqs.~(8)--(10)]{huang}; the new elements are the trace-matched instrument class,
+the energy-dependent opportunity curve, and the roundwise per-hypothesis budget. It is not a
+general theorem about arbitrary quantum instruments or arbitrary channel discrimination.
+
+\paragraph{Exact exponent and the zero-budget discontinuity.}
+For two distinct common-support fault laws, the optimal Bayes error exponent exists and equals
+the minimum of two directional exponents (Theorem~\ref{thm:positive}). The exponent is a scalar,
+not the full region of individual pairwise exponents. It jumps at zero budget exactly when the
+ground-state opportunity probability is positive and strictly below its peak value,
+$0<g(0)<g(B)$; in the jump regime the horizon needed for a target rate grows only logarithmically
+in $B/E$. For finitely many laws, one policy meets every hypothesis-specific budget and attains
+the minimum pairwise exponent (Theorem~\ref{thm:multi}); this is the fixed-horizon,
+roundwise-budget, instrument-level analogue of the region-achievability theorem of Hsu and Wang
+\cite[Thm.~2]{hsuwang}. The strict improvement over independent probes is budget-induced: without
+the mean-energy constraint, adaptive choices do not improve the asymptotic exponents for the
+channel classes covered by the no-advantage theorems \cite{hayashi,salek,hirche}.
+
+\paragraph{A separate bosonic question.}
+The second part of the paper concerns a fixed-gain bosonic amplifier. Here the question is not a
+Bayes exponent but the minimum terminal energy needed to make a prescribed dark record likely,
+under either a joint or a conditional probability convention. The conditional frontier is exact;
+the joint frontier is a two-sided bound of fixed additive width, and its asymptotic law is an
+order statement (Theorem~\ref{thm:vacuum}). The same orders survive a positive vacuum-fidelity
+floor (Theorem~\ref{thm:robust}). For the associated one-count erasure experiment we give the
+history-wise risk (Theorem~\ref{thm:strong}), an exact finite-horizon linear program for the
+averaged budget (Theorem~\ref{thm:average}), and the averaged-budget exponent
+(Theorem~\ref{thm:exponent}). The two parts share the resource logic---energy buys the probability
+of a useful record, and adaptive control decides where to spend it---but they are mathematically
+independent; no unified theorem is claimed.
+
+\paragraph{Scope and significance.}
+The results give a quantitative way to decide whether a certification budget is better spent on
+more probes or on higher-energy probes. The opportunity curve and the exponent formula are
+computable from measured input-dependent herald probabilities; the finite LP gives an optimal
+finite-horizon policy for the one-count model; the zero-budget jump is a resource law for
+common-support faults. The paper does not claim a general theory of monitored dynamics or optimal
+discrimination of arbitrary channels. Exact statements are distinguished from order statements and
+from numerical benchmarks throughout. We use ``monitored'' in the memoryless-instrument sense---the
+classical record of a monitored reset or correction---not in the sense of continuous monitoring of
+a many-body circuit.
+
+\paragraph{Organization.}
+Section~\ref{sec:general} states the instrument model and proves Theorems~\ref{thm:reduction},
+\ref{thm:positive}, and~\ref{thm:multi}; it also gives the thermal-qubit collision and the
+disjoint-support example. Section~\ref{sec:device} describes the bosonic amplifier.
+Section~\ref{sec:dark} proves the vacuum frontier and its robustness (Theorems~\ref{thm:vacuum}
+and~\ref{thm:robust}). Section~\ref{sec:full} treats the full record, the averaged budget, and the
+one-count model (Theorems~\ref{thm:strong}, \ref{thm:average}, and~\ref{thm:exponent}).
+Section~\ref{sec:scope} records the scope, the relation to prior work, and the status of each
+result. Appendices~\ref{app:reduction}--\ref{app:schedule} contain the proofs and the schedule
+benchmark; the Supplemental Material contains the finite-sample LP, the numerical specification,
+and the verification records.
+
+
+\section{Certification with monitored quantum instruments}\label{sec:general}
+
+A monitored reset or correction can expose its failure only on certain records. The probability
+of seeing such a record can depend on the input energy even when the failure law itself is fixed.
+We separate these two ingredients. Throughout this section an input is supported in a specified
+finite-dimensional subspace, on which a nonnegative observable $H$ measures the input cost, with
+ground energy zero and $B=\|H\|>0$. The input mean at round $t$ is $e_t$ conditioned on the
+controller's available information. The constraint is $\E_i e_t\le E$ at every round and under
+each hypothesis $i$ separately. References, quantum memory, adaptive controls with classical
+outcomes, and a terminal measurement are allowed. Only the signal input cost enters the
+constraint; preparation, reset, reference, and readout resources are accounted for separately.
+Conditional on the hypothesis, each call uses the same instrument with a fresh internal
+environment. The controller accesses the public record and the designated quantum output. Any
+information about the hidden mark is obtained through these outputs.
+
+\begin{assumption}[Finite support and re-preparation]\label{as:support}
+The signal input at every call is a density operator on a fixed finite-dimensional subspace
+$\mathcal S$. Before each call the controller may prepare any state on $\mathcal S$ at no
+charged cost; the energy $H$ is defined on $\mathcal S$ and the cap $B=\|H\|$ is finite.
+The instrument output may leave $\mathcal S$, but it is either discarded or used as a reference,
+and the next signal input is again in $\mathcal S$.
+\end{assumption}
+
+\begin{assumption}[Trace-matched instrument]\label{as:instrument}
+Let $x$ be a publicly observed record. On a specified set of records, called \emph{opportunities},
+the instrument has the form
+\begin{equation}\label{eq:instrument-general}
+ \mathcal I_{i,x}=\sum_{b\in\mathcal B}\mu_i(b)\mathcal J_{x,b},
+ \qquad \mathcal J_{x,b}^{\dagger}(I)=F_x\quad(b\in\mathcal B),
+\end{equation}
+where $\mathcal J_{x,b}$ are fixed completely positive operations, $\mathcal B$ is finite, and the
+other recorded operations are independent of $i$. Write
+$F=\sum_{x\,\mathrm{opp.}}F_x$, with input effects compressed to $\mathcal S$. The mark laws
+$\mu_i$ are probability distributions on $\mathcal B$.
+\end{assumption}
+
+\begin{assumption}[Frontier attainment and readability]\label{as:frontier}
+The function
+\begin{equation}\label{eq:front}
+ g(e)=\max_{\rho:\ \Tr H\rho\le e}\Tr F\rho,\qquad a_0=g(0),\qquad a_\star=g(B),
+\end{equation}
+is attained for every $e\in[0,B]$. For each $e$ some probe attaining $g(e)$ can recover the mark
+$b$ exactly on an opportunity using the public record, the output, and an optional reference, with
+a single decoder independent of the hypothesis.
+\end{assumption}
+
+\begin{assumption}[Hypothesis-specific roundwise budget]\label{as:budget}
+For every hypothesis $i$ and every round $t$, the expected signal input energy under $i$ is at
+most $E$:
+\begin{equation}\label{eq:budget-general}
+ \E_i e_t\le E,
+\end{equation}
+where $e_t$ is the conditional mean energy given the controller's information before the call.
+\end{assumption}
+
+The function $g$ is nondecreasing and concave by mixing. Compactness of the state space gives
+right continuity at zero by taking limit points of maximizing states. Mixing a ground state with
+a peak optimizer gives $g(e)\ge a_0+(e/B)(a_\star-a_0)$, which gives left continuity at $B$;
+concavity gives continuity in the interior. These properties are used in the proofs and in the
+definition of the inverse in \S\ref{sec:average}.
+
+\subsection{Exact reduction at fixed energy}\label{sec:reduction}
+
+\begin{theorem}[Exact reduction]\label{thm:reduction}
+Fix a finite horizon $M$, a finite collection of hypotheses with fixed positive priors, and
+$E\in[0,B]$. Under Assumptions~\ref{as:support}--\ref{as:budget}, the infimum Bayes risk of
+adaptive quantum strategies is equal to the infimum Bayes risk of the following controlled
+classical experiment. An action of budget $e\in[0,B]$ produces an opportunity with probability
+$g(e)$; on an opportunity the experiment reports a mark $b\sim\mu_i$; otherwise it reports an
+erasure. Extra randomization and thinning of an opportunity are allowed. The equality holds at
+every finite horizon, not only asymptotically.
+\end{theorem}
+
+The proof is in Appendix~\ref{app:reduction}. The two directions are proved separately: every
+quantum strategy is compressed to a count-based classical strategy with no larger risk and the
+same expected costs, and every classical strategy is implemented with frontier probes and
+decoders at no larger cost. The compression uses the likelihood factorization of the refined
+history: conditional on the full mark record, the unnormalized quantum state is common to all
+hypotheses except for the scalar mark factors, so the mark counts are a sufficient statistic for
+the hypothesis. The support cap is preserved by positivity of the refined states, and the
+hypothesis-specific budget is preserved by linearity. The implementation direction uses
+Assumption~\ref{as:frontier} to read the mark on an opportunity; without it the reduction can
+fail, as the examples below show.
+
+The reduction is an instrument-level extension of the exact reduction of adaptive strategies to
+classical tests established by Huang, Lami, and Wilde for environment-seizable dephasing channels
+\cite[Eqs.~(8)--(10)]{huang}. The pull-back of the environment through the adaptive strategy is
+the same idea as the likelihood factorization above; the new elements are the trace-matched
+instrument class, the energy-dependent opportunity curve, and the hypothesis-specific roundwise
+budget. We do not claim a new reduction technique.
+
+Trace matching makes the public event an input-dependent opportunity with the same effect under
+both hypotheses. For example, if two marks have distinct herald effects $f_0I$ and $f_1I$, the
+public opportunity alone distinguishes distinct binary laws: its probability under $i$ is
+$(1-p_i)f_0+p_if_1$. The formula with a single hypothesis-independent opportunity rate would then
+discard this information. Frontier readability makes that probability operationally useful. For
+example, retain an input-number label on a qubit and let the opportunity effect be
+$\operatorname{diag}(f_0,f_1)$ with $0<f_0<f_1<1$. If the instrument reveals the branch bit on
+input zero and gives identical outputs for both branches on input one, then $g(0)<g(B)$ and the
+hypotheses can be identified on vacuum. Nevertheless vacuum data simulate any strategy: the
+internal number measurement selects a block with a hypothesis-independent conditional probability,
+and only the zero block requires a bit from the vacuum experiment. The optimum is then constant in
+$E$. This example obeys trace matching and fails frontier readability.
+
+The fresh-use assumption is also essential. If a device instead draws one hidden mark from
+$\mu_i$ at the start and repeats that same mark whenever it signals an opportunity, access to even
+the entire transcript is dominated by observing a single draw from $\mu_i$. For distinct laws with
+common support the error stays bounded away from zero regardless of the opportunity curve. Thus
+the memoryless instrument and the fresh environment per call are part of the model, not
+technical conveniences.
+
+\subsection{The error exponent and its jump}\label{sec:universal-exponent}
+
+Consider distinct laws $\mu_0,\mu_1$ with the same finite support. Use only that support to define
+\begin{equation}\label{eq:Qdef}
+ Q_i^a(\varnothing)=1-a,\qquad Q_i^a(b)=a\mu_i(b),\qquad
+ C_a(s)=-\log\Big[1-a+a\sum_b\mu_0(b)^{1-s}\mu_1(b)^s\Big],
+\end{equation}
+and put $C=C_{a_\star}$, $D_i=D(\mu_i\Vert\mu_{1-i})$. Let $s_\ast$ maximize $C$ when
+$a_\star>0$. The maximizing tilt is the same for every $a>0$, because
+$C_a'(s)=-aR'(s)/(1-a+aR(s))$ with $R(s)=\sum_b\mu_0(b)^{1-s}\mu_1(b)^s$, so the stationary
+condition $R'(s)=0$ does not depend on $a$. When the limit exists, write
+\begin{equation}\label{eq:gamma}
+ \gamma(E)=\lim_{M\to\infty}-\frac1M\log[2R_M^*(E)],
+\end{equation}
+where $R_M^*(E)$ is the optimal equal-prior error. The limit is a rate per call, including
+erasures.
+
+\begin{theorem}[Exact exponent and zero-budget jump]\label{thm:positive}
+Assume Assumptions~\ref{as:support}--\ref{as:budget}, distinct common-support mark laws
+$\mu_0\ne\mu_1$, and $a_\star>0$. Then the limit \eqref{eq:gamma} exists and for $0<E\le B$ equals
+\begin{equation}\label{eq:positive}
+ \gamma(E)=\min\{\Gamma_0(E),\Gamma_1(E)\},
+\end{equation}
+where
+\begin{equation}\label{eq:Gammas}
+ \Gamma_0(E)=\max_{0\le s\le1}\min\{C(s),\,s\,g(E)D_0\},\qquad
+ \Gamma_1(E)=\max_{0\le s\le1}\min\{C(s),\,(1-s)g(E)D_1\}.
+\end{equation}
+At $E=0$ the exponent is $C_{a_0}(s_\ast)$. For $E>0$ with $0<g(E)<a_\star$, the exponent strictly
+exceeds that of independent probes with per-use mean at most $E$. A jump at zero occurs if and
+only if
+\begin{equation}\label{eq:jump-criterion}
+ 0<a_0<a_\star .
+\end{equation}
+In the jump regime, for any fixed target exponent between $\gamma(0)$ and $\gamma(0+)$, the
+smallest positive $M$ satisfying $2R_M^*(E)\le \exp(-RM)$ for that target rate $R$ is of order
+$\log(B/E)$ as $E\downarrow0$. If $a_0=0<a_\star$, then for small $E$
+\begin{equation}\label{eq:low-energy}
+ \gamma(E)=\kappa E\min_iD_i+O(E^2),
+\end{equation}
+where $\kappa$ is the largest ratio $\langle F\rangle/\langle H\rangle$ on the positive-energy
+subspace. If $a_\star=0$, all exponents are zero.
+\end{theorem}
+
+The proof is in Appendix~\ref{app:positive-proof}. The theorem determines the scalar Bayes
+exponent for the trace-matched instrument model; it does not characterize the full region of
+individual pairwise exponents. The latter is the object of the region-achievability theorem of
+Hsu and Wang in classical sequential testing \cite[Thm.~2]{hsuwang}, and the fixed-cost
+controlled-sensing bounds of Nitinawarat, Atia, and Veeravalli \cite{nitin}. Energy-constrained
+upper bounds for fully adaptive protocols in a different channel class are given by Huang, Lami,
+Singh, and Wilde \cite[Prop.~1]{hsingh}, and the energy-constrained channel-discrimination
+framework is that of Wilde, Berta, Hirche, and Kaur \cite[Sec.~III F]{wilde}. The exact formula
+\eqref{eq:positive} is specific to the opportunity curve and the roundwise budget of
+Theorem~\ref{thm:reduction}. It has two independent halves. The upper bound
+on the exponent (lower bound on the error) uses a prefix of length $\lfloor\tau M\rfloor$: under
+hypothesis $0$ the relative entropy of the prefix is at most $\tau M g(E)D_0$, so with
+probability bounded below by a constant the prefix likelihood ratio is not far below
+$e^{-\tau M g(E)D_0}$. Conditional on such a prefix, the suffix is dominated by the peak
+experiment, whose Bayes error is governed by $C(s)$ after a shift of the likelihood threshold.
+Optimizing over the split and the tilt gives $\Gamma_0$; the mirror argument gives $\Gamma_1$.
+The lower bound on the exponent (upper bound on the error) uses a likelihood corridor: use a
+baseline probe of energy $e_b<E$ while the log-likelihood ratio lies outside a corridor, and the
+peak probe when it lies inside. The corridor is entered only with probability $e^{-\theta h}$
+under either hypothesis, which enforces both budgets. A last-baseline decomposition bounds the
+terminal error by a sum of terms with exponents $\min\{C(s),s g(e_b)D_0\}$ and
+$\min\{C(s),(1-s)g(e_b)D_1\}$; letting $e_b\uparrow E$ proves achievability. The two halves meet
+at \eqref{eq:positive}.
+
+The two relative entropies govern how fast a controller with limited mean input energy can
+accumulate directional evidence. $C(s)$ governs how much the most informative allowed probe can do
+with the remaining calls. Appendix~\ref{app:schedule} also gives the exact benchmark for
+outcome-independent schedules of fresh probes, including randomized time sharing. The adaptive
+improvement is strict against this stronger benchmark whenever $E>0$ and $0<g(E)<a_\star$. The
+criterion distinguishes input-ground-state opportunities from a mere ceiling on the number of
+photons. At positive ground-state opportunity, a low-cost baseline builds evidence on typical
+histories. A higher-cost probe can then change the rate of the histories that dominate the error.
+
+\paragraph{Roundwise and total budgets can give different exponents.}
+Consider the cold-bath qubit in Sec.~\ref{sec:collision} with exchange probability $\eta=0.8$.
+In units of the qubit gap, $B=1$ and $g(e)=0.8e$. Take equal priors, Bernoulli mark parameters
+$0.17$ and $0.67$, and $E=0.2$. Theorem~\ref{thm:positive} gives the roundwise optimum
+$0.07033559449$ per call. Imposing only $\sum_{t=1}^M\E_i e_t\le ME$ separately under each
+hypothesis gives the larger exponent $0.08518159226$. Appendix~\ref{app:total-budget} proves that
+in this linear opportunity model the total-budget exponent is
+$\min\{\eta E\min_i D_i,C_{\rm pk}\}$, where $C_{\rm pk}=\max_s C_\eta(s)$. The achieving test
+spends peak energy until its likelihood ratio crosses a decision threshold, then uses zero-energy
+probes. It spends more than $E$ on the first call, which the total budget can accommodate through
+savings on later calls. The roundwise budget rules out this allocation, and its converse uses the
+energy bound on every prefix.
+
+\subsection{Finitely many hypotheses}\label{sec:multi}
+
+\begin{theorem}[Finitely many hypotheses]\label{thm:multi}
+Consider $K\ge2$ pairwise distinct mark laws with common finite support and fixed positive priors.
+Assume Assumptions~\ref{as:support}--\ref{as:budget} and $a_\star>0$. The limit of the optimal
+Bayes error exponent exists and equals the minimum of the pairwise exponents of
+Theorem~\ref{thm:positive}, evaluated at the same $E$:
+\begin{equation}\label{eq:multi}
+ \gamma_K(E)=\min_{i\ne j}\gamma_{ij}(E).
+\end{equation}
+For $E>0$, each positive rate strictly below this minimum is attained by one policy that meets the
+roundwise budget under every hypothesis. The optimal exponent jumps at zero exactly when
+\eqref{eq:jump-criterion} holds. If two hypotheses have identical mark laws and both priors are
+positive, the optimal exponent is zero.
+\end{theorem}
+
+The proof is in Appendix~\ref{app:multi}. The simultaneous-achievability principle---one policy
+meeting a family of budget constraints imposed separately under each hypothesis---is established
+by Hsu and Wang for classical sequential testing with linear expected budgets
+\cite[Thm.~2]{hsuwang}. Theorem~\ref{thm:multi} is the fixed-horizon, roundwise-budget,
+instrument-level analogue; the new elements are the roundwise per-hypothesis constraint, the
+trace-matched instrument realization, and the jump criterion inherited from
+Theorem~\ref{thm:positive}. It states the scalar minimum pairwise exponent, not the full region.
+The converse is pairwise: the restriction of a
+$K$-hypothesis policy to any pair is a valid pair policy, and the prior-weighted pair overlap is
+at least $2\min(\pi_i,\pi_j)$ times the equal-prior pair error. The achievability is not a
+consequence of the pairwise tests alone. One policy uses a common baseline and qualifies a
+candidate $i$ when $\log(P_i/P_j)\ge v_{ij}k-h$ for every $j\ne i$. If any candidate qualifies it
+uses the baseline; otherwise it uses the peak probe. Under hypothesis $i$, using the peak implies
+that at least one test for $i$ failed, so a union bound over the $K-1$ alternatives bounds the
+peak probability by $(K-1)e^{-\theta h}$. The offset $h$ is chosen once for all hypotheses, so the
+same policy meets every budget. For the overlap of a pair $i,j$, a last-baseline decomposition
+either reduces to the binary directional estimate, or the selected third candidate $\ell$ gives
+$P_i^{1-s}P_j^s\le P_\ell e^{h-k[(1-s)v_{\ell i}+s v_{\ell j}]}$; in both cases the prefix and peak
+exponents exceed the target rate. Summing over the finitely many pairs and last-baseline times
+gives the claimed exponent.
+
+The controller spends baseline energy when a candidate has accumulated enough directional evidence
+against every other hypothesis, and uses the peak probe otherwise. The pairwise converse alone
+would leave open whether a single policy could meet all budgets; the union bound and the common
+offset close that gap. If two hypotheses instead have identical mark laws and both priors are
+positive, the optimal exponent is zero because no test can separate them.
+
+\subsection{Controlled exchange with a monitored thermal qubit}\label{sec:collision}
+
+A qubit collision provides a second setting for the jump. We use a partial-swap interaction of the
+type used in collision models of thermalization \cite{cZiman}; partial-swap circuits have been
+studied experimentally \cite{cYosifov}. Let $H=\ket1\bra1$. Prepare a fresh bath qubit in a
+diagonal state with excitation probability $r\in[0,1/2)$. Record the bath occupation before and
+after an excitation-preserving partial swap
+$U_\vartheta=\cos\vartheta\,I-i\sin\vartheta\,\mathrm{SWAP}$, with exchange probability
+$\eta=\sin^2\vartheta\in(0,1)$. A change of bath occupation is an opportunity. For bath $1\to0$
+the signal input was in its ground-state component and the output is excited. For bath $0\to1$ the
+signal input was in its excited component and the output is in the ground state. Following a
+detected exchange, flip the signal to restore its original occupation or skip this operation, with
+probabilities given by the hidden mark law. Conditional on the public flag, the signal's final
+occupation reads the mark exactly. For both recovery branches the effect is
+\begin{equation}\label{eq:collision}
+ F=\eta\big[r\ket0\bra0+(1-r)\ket1\bra1\big],
+ \qquad g(e)=\eta[r+(1-2r)e].
+\end{equation}
+Thus $0<r<1/2$ activates the jump for distinct common-support fault laws. At $r=1/2$ the ground and
+peak opportunity rates coincide. Cooling the bath to $r=0$ removes the jump and gives
+$\gamma(E)=\eta E\min_iD_i+O(E^2)$. Here $E$ is measured in units of the signal qubit gap. The
+model requires fresh bath preparation, measurement of its occupation, controlled exchange, and
+signal readout. The cited partial-swap experiment establishes a circuit primitive.
+Figure~\ref{fig:general-rates} gives predictions for these specified ideal operations.
+
+Commutativity of the signal cost and opportunity effect is unnecessary. For the same $H$, take
+$F=aI+bX$ with $0<b<\min(a,1-a)$ and heralding filter $\sqrt F$. On a herald apply either $I$ or
+the Pauli $Y$ according to the hidden bit. An optimizing probe at cost $e\le1/2$ is
+$\sqrt{1-e}\ket0+\sqrt e\ket1$. Indeed the expectation of $X$ is at most $2\sqrt{e(1-e)}$ at such
+a budget by positivity of the density matrix: for a density matrix with diagonal $(1-e,e)$, the
+off-diagonal magnitude is at most $\sqrt{e(1-e)}$, so $\Tr(X\rho)\le2\sqrt{e(1-e)}$. For
+$e\ge1/2$, $\ket+$ attains the maximal opportunity $a+b$. The heralded state is real in the
+number basis, so its $Y$ image is orthogonal to it. Here
+\begin{equation}\label{eq:noncommuting}
+ g(e)=
+ \begin{cases}
+ a+2b\sqrt{e(1-e)}, & 0\le e\le1/2,\\[2pt]
+ a+b, & 1/2\le e\le1,
+ \end{cases}
+\end{equation}
+so $g(e)-g(0)=2b\sqrt{e(1-e)}$ on $[0,1/2]$, the two pieces agree at $e=1/2$, and the criterion
+still applies. The radical is present in the source and in the typeset formula; a plain-text
+extraction of the PDF can lose it, which is an extraction artifact rather than a mathematical
+error.
+
+\paragraph{A different jump with disjoint mark supports.}
+The common-support condition matters. In the collision model at $r=0$, let a single opportunity
+identify the hypothesis exactly (for example, certain restoration versus certain failure). Then
+the exact risk for $M$ calls is $S_M/2$, with
+\begin{equation}\label{eq:singular}
+ S_0=1,\qquad S_{t+1}=S_t-\eta\min\{E,S_t\}.
+\end{equation}
+On the history with no opportunity, the posterior is the prior and the two laws of this event
+agree. The mean energy available on it is at most $\min\{E/S_t,1\}$, which maximizes the next
+opportunity when used there. Equivalently every policy satisfies the lower recursion bound in
+\eqref{eq:singular}; its right side is increasing in $S_t$. Spending the maximum on unresolved
+histories and zero on resolved ones attains equality under both hypotheses. For $0<E\le1$ the
+first $T=\lceil(1-E)/(\eta E)\rceil$ rounds reduce $S_t$ by $\eta E$ each, and later rounds
+multiply it by $1-\eta$. The exponent jumps from zero to $-\log(1-\eta)$ despite $a_0=0$. The
+exact entry time gives a crossover constant. Write $\beta=-\log(1-\eta)$. If $ME\to\tau>0$, then
+$-M^{-1}\log S_M\to\beta[1-1/(\eta\tau)]_+$, since $(1-\eta)E<S_T\le E$ and the remaining $M-T$
+steps are geometric when $M\ge T$. When $M<T$, $S_M\ge S_T$ bounds the rate by
+$O(E\log(1/E))$ on this scale. The rate is nondecreasing in $M$ because the successive fractional
+decrements of $S_M$ are nondecreasing. Thus for a target rate $R\in(0,\beta)$ the minimum horizon
+obeys $EM_{\min}(E)\to[\eta(1-R/\beta)]^{-1}$. This jump resolves ambiguous trials by a rare
+unambiguous mark, whereas \eqref{eq:jump-criterion} concerns overlapping evidence laws.
+
+\paragraph{General support boundary at $g(0)=0$.}
+Suppose $g(0)=0<a_\star$ and the mark laws are distinct on a finite alphabet. The zero-budget test
+has no information. If instead $a_\star=0$, there are no opportunities at any budget. If one
+directional divergence is finite, the prefix argument of Appendix~\ref{app:positive-proof} with
+the entire record as prefix bounds the upper error exponent by $g(E)D_i$. The proof only needs
+$\E_i(P_j/P_i)\le1$ on the support of $i$, which holds also for unequal supports. The upper
+exponent therefore tends to zero. If both divergences are infinite, both hypotheses have private
+marks. A baseline action at any positive budget gives exponentially small probability of seeing no
+private mark under either hypothesis. After a fixed number of baseline calls for which both such
+probabilities are at most $E/B$, use a peak probe on unresolved histories and a ground probe
+otherwise. The budget holds at every later step since unresolved mass can only decrease. Ignoring
+the unresolved prefix for the final decision achieves the peak i.i.d.\ exponent, and peak
+simulation is a converse. This exponent is positive and can be infinite if a peak call identifies
+the hypothesis with certainty. Thus at $g(0)=0$ the support structure decides whether the
+vanishing-budget upper exponent vanishes or a positive peak exponent is attained at every positive
+budget. This paragraph is a scope remark, not a theorem.
+
+\paragraph{Scope of the energy limit.}
+The criterion uses continuity of $g$ at zero. Finite-dimensional support ensures this property.
+For example, on an infinite-dimensional allowed space, take $H\ket0=0$, $H\ket n=n^{-1}\ket n$ for
+$n\ge1$, and $F=a(I-\ket0\bra0)$ with $0<a<1$. A flagged measurement with orthogonal mark outputs
+can realize this effect. Then $g(0)=0$ and $g(E)=a$ for every $E>0$. Even independent probes exhibit
+a jump for common-support laws. The resource distinction also matters within finite dimension. If
+the classical action itself is capped by $E$ on every history, the budget-$E$ experiment dominates
+every use by independent thinning, so the binary exponent is $C_{g(E)}(s_\ast)$ and is continuous
+at zero. The theorem uses the probability-weighted bound under each hypothesis at each round. A
+single average constraint over the entire run would be a different problem. The unequal-support
+argument above classifies the $g(0)=0$ boundary. It does not give a general exponent for unequal
+supports with $g(0)>0$.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.98\linewidth]{instrument-rates.pdf}
+\caption{Energy and evidence in a thermal-qubit collision, with exchange probability $\eta=0.65$.
+Left, the exact adaptive and independent error exponents at common-support fault probabilities
+$0.10$ and $0.35$. For $r=0.20$, the open point shows the positive-budget limit and the filled
+point the value at zero. At $r=0$ the limit is continuous. Right, exact finite-horizon rates
+$-M^{-1}\log S_M$ for disjoint marks at $r=0$, with the number of calls scaled by $E$. The onset
+occupies order $1/E$ calls, the dotted curve is the sharp scaling limit, and the horizontal line is
+the eventual peak rate. Curves are model calculations.}\label{fig:general-rates}
+\end{figure}
+
+\section{Bosonic amplifier and controls}\label{sec:device}
+
+The signal and a fresh vacuum idler interact by the two-mode squeezing unitary
+$U_r=\exp[r(a^\dagger b^\dagger-ab)]$. Put $q=\operatorname{sech}^2 r\in(0,1)$ and let
+$S\ket n=\ket{n+1}$. Measuring the idler number gives $A_\ell=S^\ell D_\ell$ for $\ell=0,1,\dots$,
+with
+\begin{equation}\label{eq:kraus}
+ D_\ell\ket n=
+ \left[\binom{n+\ell}{\ell}q^{n+1}(1-q)^\ell\right]^{1/2}\ket n.
+\end{equation}
+This is the quantum-limited amplifier Kraus representation in \cite[Sec.~V]{ivan}. The
+negative-binomial series gives $\sum_\ell D_\ell^2=I$ in the strong topology. Conditional on a
+number input $n$, the idler count mean is $(n+1)(1-q)/q$.
+
+For the recovery experiment, after any $\ell>0$ the instrument undoes the shift with probability
+$1-p$, using an internally recorded independent random choice. The choice is discarded, and the
+public output is the signal and the classical integer $\ell$. For $\ell>0$ the operation is
+\begin{equation}\label{eq:instrument}
+ \mathcal I_{p,\ell}(\rho)=(1-p)D_\ell\rho D_\ell+
+ p A_\ell\rho A_\ell^\dagger.
+\end{equation}
+For $\ell=0$ it is $D_0\rho D_0$. In particular, for the same input the public count distribution
+is independent of $p$. At $p=0$ each number subspace, and each finite span of number states, is
+closed at the output of every recorded use. The test concerns closure after one complete feedback
+cycle. At $p>0$ every finite initial number block can leak, since $\ell=1$ raises its top state
+with positive weight. This is a specified failure model, with known $q$ and unknown $p$.
+
+\paragraph{Coherent recovery and range.}
+The signal after outcome $\ell$ is supported on $S^\ell H$. On this range $S^{\dagger\ell}$ is
+isometric, and applying it returns $D_\ell$. A number-conserving dilation uses a reservoir
+initially in vacuum, with a swap of $\ket{n+\ell}_S\ket0_R$ and $\ket n_S\ket\ell_R$ for each
+$n\ge0$. For fixed $\ell>0$ these pairs are disjoint. On any finite addressed range an ideal
+Hamiltonian can be defined as a sum of the two-dimensional exchange generators. A half Rabi period
+then implements the transfers with the same phase. A proposed cavity scheme for bare number shifts
+uses adiabatic passage \cite{oi}. Bare vibrational shifts have been demonstrated in trapped ions
+\cite{um}, and arbitrary finite number superpositions have been synthesized in a superconducting
+resonator \cite{hofheinz}. Optical loop photon addition has been demonstrated with finite
+transmission and imperfect counting \cite{engelkemeier}. These demonstrations establish individual
+operations in their respective platforms. The results here use the ideal instrument and no
+integrated device data.
+
+In the dark-record task we use $p=1$, fix the success operator $A=A_1$, and apply no interposed
+controls. We allow pure finite-energy input states in the vacuum code or with a specified vacuum
+fidelity, and rank-one terminal projections onto selectable pure finite-energy states. A
+finite-support projection can be realized by coherently undoing its preparation and testing the
+reference state. The preparation and the inverse circuit require control on their addressed
+number range. In the discrimination task the experimenter may use arbitrary references, adaptive
+trace-preserving controls with classical outcomes, and a final measurement. The idler is available
+only through the integer record, and there is no coherent access to the amplifier dilation or to
+the hidden recovery choice. All energy caps in the discrimination theorems charge the signal
+immediately before each use. The readout range, number of ancillary preparations, and intermediate
+signal energy are accounted for separately.
+
+\section{Minimum terminal energy}\label{sec:dark}
+
+At depths $0\le k\le m$, define the joint amplitude $|\bra\phi A^k\ket\psi|$ and the conditional
+amplitude $|\bra\phi A^k\ket\psi|/\|A^k\psi\|$. Their squares are the joint probability and the
+probability conditional on all $k$ counts being exactly one. $A^k$ is injective, including $k=0$,
+so the denominator is positive for every unit input. For each convention the budget is the
+infimum of $\max\{\mathcal E(\psi),\mathcal E(\phi)\}$ over unit pairs meeting amplitude tolerance
+$0<\epsilon<1$ at all depths, with the stipulated input constraint.
+
+\subsection{Vacuum frontier: exact conditional law and joint bounds}\label{sec:vacuum}
+
+For a vacuum input, $A^k\ket0=\sqrt{p_k}\ket k$ with
+\begin{equation}\label{eq:pk}
+ p_k=k!(1-q)^k q^{k(k+1)/2},\qquad p_0=1.
+\end{equation}
+There is a common solution to both budget problems. Write $x_j=|\phi_j|^2$. Cap $x_j$ for
+$0\le j\le m$ by $c_j=\epsilon^2/p_j$ for joint darkness, or by $c_j=\epsilon^2$ for conditional
+darkness. At $j=m+1$ take $c_j=1$. Fill the levels in order, assigning the lesser of the cap and
+the remaining probability, and stop when total probability is one. The budget equals
+$\sum_j j x_j$. To see optimality, for each $j\le m$ the cumulative mass below or at $j$ is at most
+$\min(1,\sum_{i\le j}c_i)$, which is attained by this filling rule. Summing the complementary tails
+gives the energy. The minimizing pure projector has a finite-support vector with these squared
+coefficients.
+
+\begin{theorem}[Conditional frontier and joint bounds]\label{thm:vacuum}
+The minimum conditional energy is
+\begin{equation}\label{eq:cond}
+ E_{\rm cond}=d-\epsilon^2d(d+1)/2,\qquad
+ d=\min\{m+1,\lfloor\epsilon^{-2}\rfloor\}.
+\end{equation}
+Let $K_q(\epsilon)=\min\{k:p_k\le\epsilon^2\}$ and $L=\min\{m+1,K_q(\epsilon)\}$. The joint energy
+obeys
+\begin{equation}\label{eq:joint}
+ L-(1-e^{-1})^{-2}\le E_{\rm joint}\le L,\qquad
+ K_q(\epsilon)=2\sqrt{\frac{\log(1/\epsilon)}{|\log q|}}
+ +O_q(\log\log(1/\epsilon)).
+\end{equation}
+The additive energy bound is uniform in $m$. For a probability tolerance $\delta$, substitute
+$\epsilon=\sqrt{\delta}$ in this amplitude-tolerance formula; the leading term then becomes
+$\sqrt{2\log(1/\delta)/|\log q|}$. The exact filling rule covers bounded horizons and the
+crossover.
+\end{theorem}
+
+The expansion for $K_q(\epsilon)$ is asymptotic in $\epsilon$; for $q$ close to one the
+$O_q(\log\log(1/\epsilon))$ term is not numerically small at moderate $\epsilon$, so quantitative
+work should use the exact filling rule rather than the leading term alone.
+
+\begin{proof}
+For the conditional case, assign $\epsilon^2$ to each of the levels $0,\ldots,d-1$ and place the
+remainder $1-d\epsilon^2$ at level $d$. If $d\le m$, the remainder is nonnegative and at most
+$\epsilon^2$. The energy is
+$\sum_{j<d}j\epsilon^2+d(1-d\epsilon^2)=d-\epsilon^2d(d+1)/2$, which is \eqref{eq:cond}. If
+$d=m+1$, the same formula holds with the cap at level $m+1$ equal to one.
+
+For the joint case, $\ket L$ is feasible because $c_L\ge1$ when $L=K_q(\epsilon)$, and when
+$L=m+1$ the level $m+1$ is uncapped. Hence $E_{\rm joint}\le L$. From \eqref{eq:pk},
+$p_{k+1}/p_k=t(1-q)q^t$ with $t=k+1$. Its maximum over $q\in(0,1)$ is $(t/(t+1))^{t+1}<e^{-1}$.
+Therefore $c_j/c_{j+1}=p_{j+1}/p_j<e^{-1}$ for $j<L-1$, and since $c_{L-1}<1$ we get
+$c_j<e^{-(L-1-j)}$. Using $E_{\rm joint}=L-\sum_j(L-j)x_j$ and $x_j\le c_j$ for $j<L$,
+\begin{equation}
+ E_{\rm joint}\ge L-\sum_{j<L}(L-j)c_j
+ \ge L-\sum_{u\ge0}(u+1)e^{-u}=L-(1-e^{-1})^{-2}.
+\end{equation}
+Finally, $-\log p_k=|\log q|k^2/2+O_q(k\log(k+1))$ by bounding the logarithmic factorial.
+Monotonicity and bracketing the crossing at $-\log p_k=2\log(1/\epsilon)$ by shifts of order
+$\log\log(1/\epsilon)$ give the stated expansion.
+\end{proof}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.98\linewidth]{frontiers.pdf}
+\caption{Exact vacuum frontiers at $q=0.82$. The joint energy is limited by the count-string
+probability, whereas the conditional energy continues increasing until the allowed weight on the
+tested number states can sum to one. The resource at depth $m$ includes the zero-depth test. Values
+are generated by the finite filling rule.}\label{fig:frontier}
+\end{figure}
+
+\subsection{Robustness to coherent input errors}\label{sec:robust}
+
+\begin{theorem}[Stability under a vacuum floor]\label{thm:robust}
+Fix $q\in(0,1)$ and $0<c\le1$. Uniformly for unit inputs with $|\psi_0|^2\ge c$, for sufficiently
+small $\epsilon$ the minimum readout energy under the joint convention is of order
+$\min\{m+1,\sqrt{\log(1/\epsilon)}\}$, and under the conditional convention it is of order
+$\min\{m+1,\epsilon^{-2}\}$. The constants can depend on $q,c$ only, and the upper bounds admit
+finite-support readouts. The same orders hold for the optimized pair budget over such inputs. The
+bounds are uniform over integer horizons $m\ge0$.
+\end{theorem}
+
+Write $b_k=\sqrt{p_k}$. Multiplying the one-count shift weights gives
+$A^k\ket j=b_k\sqrt{\binom{k+j}{j}}q^{kj/2}\ket{k+j}$. In the number basis the columns of the
+operator $B_\psi$ defined by $B_\psi\ket k=A^k\psi/b_k$ are
+\begin{equation}
+ B_\psi\ket k=\psi_0\ket k+
+ \sum_{j\ge1}\psi_j\sqrt{\binom{k+j}{j}}\,q^{kj/2}\ket{k+j}.
+\end{equation}
+The strict forward triangle $K_\psi=B_\psi-\psi_0 I$ has squared column norm at most one for
+$k=0$. For $k\ge1$, set
+\begin{equation}
+ M_k(q)=
+ \begin{cases}
+ (k+1)q^k,&(k+1)q^k\le1,\\
+ (1-q^k)^{-k-1},&(k+1)q^k>1.
+ \end{cases}
+\end{equation}
+The coefficient $\binom{k+j}{j}q^{kj}$ is at most $M_k(q)$ for every $j\ge1$: use
+$\binom{k+j}{j}\le(k+1)^j$ in the first case and the binomial generating series in the second.
+Since $\sum_{j\ge1}|\psi_j|^2\le1$, the squared norm of column $k$ of $K_\psi$ is at most
+$M_k(q)$. Thus $J_q=(1+\sum_{k\ge1}M_k(q))^{1/2}<\infty$, and $K_\psi$ extends to all of $\ell^2$
+with $\|K_\psi\|_{\rm HS}\le J_q$. In particular $\|B_\psi\|\le H=1+J_q$. The construction requires
+no domain condition for $N$.
+
+\begin{lemma}[Two-sided inverse]\label{lem:inverse}
+Let $q\in(0,1)$, $c\in(0,1]$, and let $\psi$ be a unit vector with $|\psi_0|^2\ge c$. Then
+$B_\psi$ is a bounded invertible operator on $\ell^2(\mathbb N)$, and there is a constant
+$s=s(q,c)>0$ such that $\|B_\psi^{-1}\|\le1/s$. Moreover
+$B_\psi^{-1}B_\psi=B_\psi B_\psi^{-1}=I$.
+\end{lemma}
+
+\begin{proof}
+Choose $L_0\ge1$ with $\sum_{k\ge L_0}M_k(q)\le c/4$. Let $P=P_{L_0}$ and $Q=I-P$. Since
+$B_\psi$ is upper triangular, it has the block form
+\begin{equation}
+ B_\psi=\begin{pmatrix}T&0\\G&D\end{pmatrix},\qquad
+ T=P B_\psi P,\quad G=Q B_\psi P,\quad D=Q B_\psi Q,
+\end{equation}
+with respect to $\ell^2=P\ell^2\oplus Q\ell^2$. The operators
+$T:\mathbb C^{L_0}\to\mathbb C^{L_0}$, $G:\mathbb C^{L_0}\to Q\ell^2$, and
+$D:Q\ell^2\to Q\ell^2$ are bounded. Moreover $T=\psi_0(I+N)$ with
+$N=P K_\psi P/\psi_0$ strictly upper triangular and $N^{L_0}=0$, so
+\begin{equation}
+ T^{-1}=\psi_0^{-1}\sum_{j=0}^{L_0-1}(-N)^j,\qquad
+ \|T^{-1}\|\le U:=c^{-1/2}\sum_{j=0}^{L_0-1}(J_q/\sqrt c)^j .
+\end{equation}
+Further, $D=\psi_0 I_Q+QK_\psi Q$ and
+$\|QK_\psi Q\|_{\rm HS}\le(\sum_{k\ge L_0}M_k(q))^{1/2}\le\sqrt c/2$. Hence
+$\|(D-\psi_0 I_Q)/\psi_0\|\le1/2$, the Neumann series
+\begin{equation}
+ D^{-1}=\psi_0^{-1}\sum_{j\ge0}\big(-(D-\psi_0 I_Q)/\psi_0\big)^j
+\end{equation}
+converges in operator norm, and $\|D^{-1}\|\le2/\sqrt c$. Also $G=QK_\psi P$ and
+$\|G\|\le J_q$.
+
+Define
+\begin{equation}
+ R=\begin{pmatrix}T^{-1}&0\\-D^{-1}GT^{-1}&D^{-1}\end{pmatrix}.
+\end{equation}
+All blocks are bounded, so $R$ is a bounded operator on $\ell^2$. Direct block multiplication
+gives
+\begin{equation}
+ B_\psi R=\begin{pmatrix}TT^{-1}&0\\GT^{-1}-DD^{-1}GT^{-1}&DD^{-1}\end{pmatrix}=I,
+\end{equation}
+\begin{equation}
+ R B_\psi=\begin{pmatrix}T^{-1}T&0\\-D^{-1}GT^{-1}T+D^{-1}G&D^{-1}D\end{pmatrix}=I.
+\end{equation}
+The identities hold on finite sequences; since finite sequences are dense and both $B_\psi$ and
+$R$ are bounded, they extend to all of $\ell^2$. Thus $B_\psi$ is invertible with two-sided
+inverse $R=B_\psi^{-1}$. Finally,
+\begin{equation}
+ \|B_\psi^{-1}\|\le\|T^{-1}\|+\|D^{-1}\|\|G\|\|T^{-1}\|+\|D^{-1}\|
+ \le U+\frac{2J_qU}{\sqrt c}+\frac2{\sqrt c}=:\frac1s .
+\end{equation}
+The constants $U,s$ depend only on $q,c$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:robust}]
+By Lemma~\ref{lem:inverse}, $\|B_\psi^{-1}\|\le1/s$, hence
+$\|B_\psi^\dagger\phi\|\ge s$ for every unit $\phi$.
+
+For each $L\ge1$, $\|(I-P_L)B_\psi^\dagger\phi\|\le H\|(I-P_L)\phi\|$ by triangularity. Thus
+\begin{equation}\label{eq:etail}
+ s\le \|P_L B_\psi^\dagger\phi\|+H\|(I-P_L)\phi\|.
+\end{equation}
+On the conditional tests the first term is at most $H\epsilon\sqrt L$ when $L\le m+1$. Take $L$ to
+be the smaller of $m+1$ and $\lfloor(s/(2H\epsilon))^2\rfloor$. On joint tests that term is at most
+$\epsilon/\sqrt{(1-e^{-1})p_{L-1}}$ by the ratio bound. Take $L=\min\{m+1,K_q(C\epsilon)\}$ for a
+fixed $C\ge2/[s\sqrt{1-e^{-1}}]$. In both cases the first term is at most $s/2$, so the energy is
+at least $L(s/(2H))^2$.
+
+For the joint upper bound, choose $L=\min\{m+1,K_q(\epsilon/H)\}$ and find a unit vector supported
+on $0,\ldots,L$ orthogonal to the first $L$ columns; such a vector exists because the first $L$
+columns span at most $L$ dimensions in an $(L+1)$-dimensional space. All tested columns with $k\ge
+L$, if any, have $\|A^k\psi\|\le Hb_k\le\epsilon$. For the conditional upper bound the same
+dimension argument gives energy at most $m+1$. Alternatively take
+$y=L^{-1/2}\sum_{k<L}\ket k$, and let $\phi$ be the normalization of $(B_\psi^\dagger)^{-1}y$.
+This vector lies in the first $L$ levels, because $B_\psi^\dagger$ restricts to an invertible
+finite upper triangle there. Its pre-normalization norm is at least $1/H$, and
+$\|B_\psi\ket k\|\ge s$. Hence every conditional amplitude is at most $H/(s\sqrt L)$. Taking
+$L=\lceil(H/(s\epsilon))^2\rceil$ proves the second rate. The fixed-input minimum is attained:
+there is a finite-energy trial readout, and any minimizing sequence can be confined to a compact
+readout energy sublevel as in Proposition~\ref{prop:compact}. The amplitude constraints are
+continuous for fixed $\psi,m$. For the optimized pair budget the vacuum has input energy zero and
+is feasible. The readout lower bounds apply to every feasible input.
+\end{proof}
+
+The input condition is substantive. With $\psi=\ket1$ and $\phi=\ket0$ every coefficient vanishes
+at budget one. A positive vacuum component alone gives no uniform lower bound when its size may
+vanish with the tolerance. For $\psi=\epsilon\ket0+\sqrt{1-\epsilon^2}\ket1$ and $\phi=\ket0$ the
+depth-zero amplitude equals $\epsilon$, and every positive-depth amplitude vanishes. Omitting depth
+zero allows the vacuum readout at zero cost for every input because $A$ shifts strictly forward.
+The fixed gain also matters. Taking $q=1-\epsilon^2$ with vacuum input and readout $\ket1$ makes
+the only nonzero joint amplitude, at depth one, at most $\epsilon$, for a readout cost of one. A
+separate input budget $E_{\rm in}<1$ implies $|\psi_0|^2\ge1-E_{\rm in}$, since
+$N\ge I-\ket0\bra0$.
+
+The constants in Theorem~\ref{thm:robust} depend on $q$ through $J_q$ and $L_0$. As $q\uparrow1$
+the crossover index $L_0$ grows like $1/|\log q|$ and $J_q$ grows, so the order statement is not
+uniform in $q$; it is uniform in $m$ and $\epsilon$ for fixed $q,c$. No step hides a dependence on
+$m$ or on the tolerance beyond the stated $L$.
+
+\paragraph{Cost of conditioning.}
+From vacuum the successful path has exactly $k$ photons after $k$ rounds. If an attempt is stopped
+at its first failure or at depth $m$, its expected uses are $\sum_{j=0}^{m-1}p_j$. Repeating until
+one accepted record costs $\sum_{j=0}^{m-1}p_j/p_m$ in expectation, by conditioning on the first
+attempt. Each attempt needs one vacuum preparation and each accepted terminal measurement needs one
+readout operation. The large-depth rate follows from \eqref{eq:pk}. The mean signal energy in a
+complete use of \eqref{eq:instrument}, with input mean $E_{\rm in}$, is
+$E_{\rm in}+p(E_{\rm in}+1)(1-q)/q$. For $p=1$, unconditioned repeated vacuum uses therefore give
+mean $q^{-k}-1$. Pump work and detector resources are distinct from the charged state energies.
+Apparent darkness of a long joint record alone is compatible with a bright conditional signal.
+
+\section{Certification from the full record}\label{sec:full}
+
+Write $g(e)$ for the piecewise affine interpolation of $g(n)=1-q^{n+1}$ on the nonnegative
+integers. An opportunity is a count $\ell>0$. Its probability for input $\rho$ is
+$\Tr[\rho(I-q^{N+1})]$, at most $g(e)$ when $\Tr(\rho N)\le e$. This follows by Jensen's inequality
+for the increasing concave interpolation. At every $e=n+\theta$ with $n\in\mathbb Z_{\ge0}$ and
+$\theta\in[0,1]$ it is attained by a probe with weights $1-\theta,\theta$ on the adjacent numbers
+$n,n+1$. The function $g$ is strictly increasing on $[0,\infty)$, $g(0)=1-q>0$, and $g(e)\uparrow1$.
+
+For such a probe, label the two numbers coherently by orthogonal states of a two-level reference,
+and measure this reference only after the use. Conditional on the reference label, the output
+number is the input number or that number plus $\ell$. An equality test distinguishes the two
+possibilities when $\ell>0$. These probes can also be encoded with complementary reference
+occupations so that signal plus reference has exactly $n+1$ photons. One fresh preparation per
+use, one idler count, and a reference measurement and signal number comparison on each usable
+record recover a classical erasure experiment. Its symbols have probabilities $1-g(e)$ for an
+erasure, $g(e)(1-p)$ for successful restoration, and $g(e)p$ for a missed restoration.
+
+\subsection{Energy capped on each observed history}\label{sec:history-wise}
+
+\begin{theorem}[History-wise cap]\label{thm:strong}
+With equal priors for $p=0$ and a specified $p>0$, the minimum Bayes error with at most $M$ uses
+and signal mean at most $E$ immediately before each use on each accessible classical history is
+\begin{equation}\label{eq:risk}
+ R^*_M=\frac12[1-pg(E)]^M.
+\end{equation}
+One independent probe per use as above attains this value. Declaring leakage at the first detected
+missed restoration has zero false alarm and missed detection probability $[1-pg(E)]^M$.
+\end{theorem}
+
+\begin{proof}
+Retain the subensemble under $p>0$ in which all $\ell>0$ records are restored. On any complete null
+history its unnormalized state is the null state multiplied by $(1-p)^s$, where $s$ is the number
+of opportunities. This holds inductively for arbitrary controllers and quantum memories because
+each recorded restored operation is the null operation multiplied by $1-p$ and all interposed
+operations are hypothesis independent. The resulting positive state is a common substate of both
+final states. Any test has average error at least half its trace, including tests with early
+stopping, which can be padded with extra uses. Under the null, the conditional probability of an
+opportunity at each stage is at most $g(E)$. Iterating the conditional expectation of $(1-p)^s$
+proves that the common trace is at least $[1-pg(E)]^M$. The independent adjacent-number experiment
+attains this bound through its exact recovery bit on every opportunity.
+\end{proof}
+
+\subsection{Averaged energy and adaptive allocation}\label{sec:average}
+
+Now impose mean input energy at most $E$ at each round, averaged over all histories under each
+hypothesis separately. Denote the inverse of $g$ on $[g(0),1)$ by $h$, and set $h(1)=+\infty$. For
+$x=0,y=0$ use the perspective value $xh(y/x)=0$. Let $x_{k,s}$ be the null probability that there
+have been $s$ opportunities after $k$ uses, and $y_{k,s}$ the null probability of that state and an
+opportunity on the next use. Entries outside $0\le s\le k$ are zero.
+
+\begin{theorem}[Averaged cap and exact finite LP]\label{thm:average}
+Fix $M<\infty$ and $E\ge0$. The optimum equal-prior risk for $0$ versus $0<p\le1$, under the
+averaged cap, is half the minimum of
+\begin{equation}\label{eq:opt}
+ \sum_{s=0}^M x_{M,s}(1-p)^s,\qquad (1-p)^0=1,
+\end{equation}
+over $x_{0,0}=1$ with $g(0)x_{k,s}\le y_{k,s}\le x_{k,s}$ for $0\le k<M$ and $0\le s\le k$, and
+\begin{align}
+ x_{k+1,s}&=x_{k,s}-y_{k,s}+y_{k,s-1}
+ \qquad(0\le k<M,\ 0\le s\le k+1),\label{eq:transition}\\
+ \sum_{s=0}^k x_{k,s} h(y_{k,s}/x_{k,s})&\le E\qquad(0\le k<M).\label{eq:budget}
+\end{align}
+An optimal strategy uses fresh adjacent-number probes controlled by the number of opportunities
+until a missed restoration is detected. The optimization is exact, not a relaxation, and it admits
+the finite linear program of Appendix~\ref{app:lp}.
+\end{theorem}
+
+The proof is in Appendix~\ref{app:lp}. The lower bound is the common-substate argument: for any
+strategy the null probabilities satisfy the constraints, and the common trace is at least the
+LP objective. The upper bound constructs a strategy that attains the LP transitions: at state
+$(k,s)$ it uses the probe of mean $h(y_{k,s}/x_{k,s})$, which produces an opportunity with
+probability exactly $y_{k,s}/x_{k,s}$ under the null. Under the alternative the weight of a
+no-miss history with $s$ opportunities is $(1-p)^s$ times its null weight, so the averaged energy
+under the alternative is at most the null averaged energy. The finite LP represents the
+perspective of $h$ by its affine pieces on $[g(0),g(N_k)]$ and is exact because every feasible
+strategy has $x_{k,s}\ge\nu_k>0$, with $\nu_{k+1}=\nu_k\min\{g(0),1-g(E/\nu_k)\}$.
+
+\paragraph{A strict adaptive improvement.}
+Take $q=1/2$, $E=1/4$, and $M=2$. The first opportunity probability $a$ is at most
+$g(1/4)=9/16$. The two null states at round two have weights $1-a$ and $a$, both above $E=1/4$, so
+their feasible individual means are at most $4/7$ and $4/9$, both below one. In this range
+$g(e)=1/2+e/4$. Per unit of averaged energy, allocation after $\ell_1=0$ reduces \eqref{eq:opt} by
+$p/4$, and allocation after $\ell_1>0$ reduces it by $p(1-p)/4$. Giving all the energy to the
+former event makes the objective decrease with $a$. Thus $a=9/16$ and the second mean there is
+$4/7$, with vacuum on the other history. The optimum twice-risk is
+$(1-9p/16)^2-9p^2/256$, strictly below the history-wise optimum $(1-9p/16)^2$. The difference
+$9p^2/256$ is the value of conditioning the second action on the first observation. This example
+is checked by exact rational arithmetic in the reproduction package.
+
+\subsection{Exact averaged-energy exponent and the low-energy crossover}\label{sec:exponent}
+
+In addition to the averaged cap, optionally impose a fixed integer signal number-support cap $B$
+at each use, so $0\le E\le B$. Write $R_M^*(E,B)$ for the optimal equal-prior error on $0$ versus
+$0<p<1$, set $\lambda=-\log(1-p)$, and write $r(e)=-\log[1-pg(e)]$. Use $B=\infty$ for the
+uncapped case with $g(\infty)=1$.
+
+\begin{theorem}[Exact averaged-budget exponent]\label{thm:exponent}
+For $E>0$, the averaged-energy optimum has the exact exponent
+\begin{equation}\label{eq:exponent}
+ \lim_{M\to\infty}-\frac{1}{M}\log[2R_M^*(E,B)]
+ =\min\{\lambda g(E),r(B)\}.
+\end{equation}
+At $E=0$ its exponent is $r(0)$. For any fixed integer $B\ge1$ the right limit at $E=0$ strictly
+exceeds $r(0)$. For any target rate $R\in(r(0),\min\{\lambda g(0),r(B)\})$ and all sufficiently
+small $E>0$, the smallest positive number of uses needed to obtain
+$2R_M^*(E,B)\le e^{-RM}$ is of order $\log(1/E)$.
+\end{theorem}
+
+The proof is in Appendix~\ref{app:exponent-proof}. The exponent \eqref{eq:exponent} is the
+specialization of Theorem~\ref{thm:positive} to the Bernoulli mark law of the one-count model and
+the linear opportunity curve \eqref{eq:gone}; the finite linear program of
+Theorem~\ref{thm:average} supplies the finite-horizon optimality that the asymptotic theorem does
+not. The converse has two independent bounds. Under
+the null the common-substate trace is $\E_0e^{-\lambda S_M}$; the averaged constraint gives
+$\E_0S_M\le Mg(E)$, so Jensen bounds the trace below by $e^{-\lambda Mg(E)}$. With a finite cap
+$B$ the conditional opportunity probability is at most $g(B)$, and the tower bound gives
+$e^{-Mr(B)}$; in the uncapped case $S_M\le M$ gives $e^{-\lambda M}$. For achievability, choose
+$0<v<\min\{g(E),r(B)/\lambda\}$ and two probe means $e_b<E$ and $e_h\ge e_b$ with $e_h\le B$,
+$g(e_b)>v$, and $\rho=e^{\lambda v}[1-pg(e_h)]<1$. Use the high probe while
+$G_k=vk-S_k$ exceeds a threshold $u$, and the baseline probe otherwise. A small $\theta>0$
+satisfies $e^{\theta v}[1-g(e_b)+g(e_b)e^{-\theta}]\le1$ because the derivative at zero is
+$v-g(e_b)<0$. Under the null this makes $\E_0e^{\theta G_k}\le1$ for every $k$, even when probes
+switch, so the cost per null round is at most $e_b+(e_h-e_b)e^{-\theta u}$. Choose $u\ge0$ to place
+this below $E$. The mean under the alternative is no greater, because all ongoing paths have
+weights $(1-p)^{S_k}$ times their null weights. On high-probe histories
+$\E_0[e^{\lambda G_{k+1}}\mid G_k]=\rho e^{\lambda G_k}$; on the other histories
+$G_{k+1}\le u+v$. Hence $\E_0e^{\lambda G_M}\le1+e^{\lambda(u+v)}/(1-\rho)$, and the miss
+probability is $e^{-\lambda vM}\E_0e^{\lambda G_M}$. Taking $v$ up to its upper limit proves
+\eqref{eq:exponent}. At zero energy the signal is vacuum, and the independent exact law gives
+$r(0)$. Strict convexity of $e^{-\lambda x}$ gives $r(0)<\lambda g(0)$, and monotonicity gives
+$r(0)<r(B)$ for $B\ge1$.
+
+For the small-$E$ lower bound on the required horizon, set $b=1-pg(0)$,
+$\delta=g(E)-g(0)=q(1-q)E$ for $E\le1$, and $F_k=\E_0(1-p)^{S_k}$. The conditional opportunity
+probability $a_k$ obeys $a_k\ge g(0)$ and $\E_0(a_k-g(0))\le\delta$. Therefore
+\begin{equation}\label{eq:crossover-recursion}
+ F_{k+1}=bF_k-p\,\E_0[(1-p)^{S_k}(a_k-g(0))],
+ \qquad 0\le b^M-2R_M^*(E,B)\le \delta/g(0).
+\end{equation}
+Here the right-hand estimate follows by iterating the recurrence, and the independent vacuum
+protocol gives the sign. The optimal error divided by the vacuum error tends to one if
+$Mr(0)-\log(1/E)\to-\infty$. In particular, for all $1\le M\le b_0\log(1/E)$ with fixed
+$0<b_0<1/r(0)$ the ratio tends to one uniformly. On this range the target requires the ratio to be
+at most $\exp[-(R-r(0))M]\le\exp[-(R-r(0))]<1$. For the sufficient scale, fix
+$R/\lambda<v<\min\{g(0),r(B)/\lambda\}$, set $e_b=0$, choose a finite $e_h\le B$ with
+$r(e_h)>\lambda v$, and take $u=\theta^{-1}\log(e_h/E)$. Then
+$2R_M^*(E,B)\le C(e_h/E)^{\lambda/\theta}e^{-\lambda vM}$ with constants independent of $E$. This
+meets rate $R$ for $M$ above a constant times $\log(1/E)$.
+
+The exponent uses a bounded high-energy pulse triggered by a deficit in the observed opportunity
+count. The zero-budget and infinite-horizon limits do not commute. This conclusion does not
+require tails at arbitrarily high photon number. For a zero null and alternatives $p\ge p_*>0$,
+the zero-false-alarm policy optimized at $p_*$ also gives the minimax risk or exponent over the
+alternatives, since its miss probability decreases with $p$.
+
+The advantage comes from imposing the budget on the average over evolving histories. In
+fixed-sample binary controlled sensing with an unconstrained choice of action, an optimal Chernoff
+action can be used at every round \cite{nitin}. Under the present mean constraint the best
+high-energy action cannot be used at every round. Its value comes from applying it
+disproportionately to histories likely to contribute to the error.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.98\linewidth]{exponents.pdf}
+\caption{Certification with $q=0.8$, $p=0.6$ and a peak of one photon. (a) The exact limits in
+Theorem~\ref{thm:exponent} and \eqref{eq:risk}. The open circle is the right limit of the
+averaged-budget exponent. (b) The finite-horizon exponent of the threshold policy, calculated by
+propagating the null counter distribution and its no-miss weights. These trajectories are
+achievable rates, with $\theta=0.23$ and $v=0.18$.}\label{fig:exponents}
+\end{figure}
+
+\subsection{Peak support and one-count implementation}\label{sec:one-count}
+
+For input support $0,\ldots,B$ with an integer photon cap, the all-positive-count restoration model
+meets the conditions of Theorem~\ref{thm:reduction}. Its opportunity effect is $I-q^{N+1}$ and the
+adjacent-number probe and label attain and read the frontier. In particular every strategy can be
+simulated from independent $g(B)$ experiments by thinning if only peak support is imposed. The same
+reduction works for passive attenuation with monitored lost-photon count and conditional number
+restoration. Its opportunity curve interpolates $1-\eta^n$ on the allowed levels. It has $g(0)=0$,
+giving a continuous low-energy exponent when the restoration laws have common support.
+
+\paragraph{A single-count, one-photon test.}
+The amplifier can instead report only whether $\ell=1$. For the complementary result it discards
+the signal and prepares vacuum, a parameter-independent operation on the complementary substate.
+At $\ell=1$ it uses \eqref{eq:instrument}. This retains the same success Kraus operator at $p=1$.
+The long dark experiment of Sec.~\ref{sec:dark} permits intermediate states above the one-photon
+discrimination cap. With input support in $\ket0,\ket1$, the opportunity rate on energy
+$e\in[0,1]$ is
+\begin{equation}\label{eq:gone}
+ g_{\rm one}(e)=q(1-q)\,[1+(2q-1)e].
+\end{equation}
+For $q>1/2$ it is increasing and has positive vacuum rate. Thus \eqref{eq:exponent} and its
+logarithmic crossover apply with $B=1$ and $g_{\rm one}$. The instrument needs the one-count flag
+and a signal number comparator on levels $0,1,2$.
+
+Only the coherent transfer of one signal excitation to a qubit in the ground state is needed on
+this branch. In a rotating frame, resonant exchange with phases $0$ and $\pi/2$ yields controls
+proportional to $\operatorname{diag}(X,\sqrt{2}X)$ and
+$\operatorname{diag}(Y,\sqrt{2}Y)$ on the one- and two-excitation blocks, where $X,Y,Z$ are Pauli
+matrices. Their commutators yield the corresponding $Z$ generator with relative weight $2$, then
+$X,Y$ generators with relative weight $2\sqrt{2}$. Linear combinations isolate the blocks, giving
+the Lie algebra of $\mathrm{SU}(2)\times\mathrm{SU}(2)$. With reversible exchange controls,
+finite-dimensional controllability \cite{jur} gives the same $-iX$ swap on both blocks, so the
+qubit factors out in the excited state with the two signal amplitudes intact. This requires
+controllable resonant exchange, independent phase changes, and qubit reset. Two-mode squeezing
+interactions in circuit cavities are supported by bilinear-coupling engineering \cite{zhang}. This
+is a finite-sector controllability statement for the stated Hamiltonians. Pulse times,
+out-of-sector leakage, detector confusion and reset fidelity require device-specific calibration.
+We have no measurements of these quantities for an integrated instrument.
+
+\subsection{Physical background and imperfect readout}\label{sec:background}
+
+Consider $0\le p_0<p_1\le1/2$, $\Delta=p_1-p_0$, and target error rates each at most
+$\alpha\le1/4$. Under either mean-energy convention the necessary and sufficient number of uses
+is, up to absolute constants,
+\begin{equation}\label{eq:background}
+ \frac{p_1\log(1/\alpha)}{g(E)\Delta^2}.
+\end{equation}
+For the converse, include the latent bit on every opportunity in a virtual transcript. For a
+complete transcript the conditional signal and controller states are independent of the
+hypothesis. The chain rule for relative entropy therefore charges $d(p_0\|p_1)$ per opportunity
+under $p_0$. Jensen's inequality with the averaged constraint bounds the expected number of
+opportunities by $Mg(E)$, including controllers with quantum memories. Data processing to the
+final test gives $M g(E)d(p_0\|p_1)\ge d(\alpha\|1-\alpha)$. Here $d(a\|b)$ is Bernoulli relative
+entropy. Use $d(p_0\|p_1)\le\Delta^2/[p_1(1-p_1)]$ and
+$d(\alpha\|1-\alpha)=(1-2\alpha)\log[(1-\alpha)/\alpha]$.
+
+For independent optimum probes, the affinity of the two single-use laws is $1-g(E)H$, where
+$H=1-\sqrt{p_0p_1}-\sqrt{(1-p_0)(1-p_1)}\ge\Delta^2/(8p_1)$. A likelihood-ratio test with
+threshold one has sum of errors bounded by $(1-g(E)H)^M$, since $\min(a,b)\le\sqrt{ab}$ on each
+reported record. This proves \eqref{eq:background}. For $p_0=0$ the exact law is \eqref{eq:risk}
+under the history-wise cap, whereas for $\Delta\ll p_0$ the requirement scales as $p_0/\Delta^2$.
+If two counts can be resolved but the terminal comparator flips its result with calibrated
+false-positive $\beta$ and false-negative $\gamma$, the same achievable affinity uses
+$\widetilde p_i=\beta+(1-\beta-\gamma)p_i$ in place of $p_i$. The ideal converse remains a lower
+bound. A detector with unknown background can erase identifiability of the physical parameter.
+
+For fixed $E>0$, $B$, and $p_1\in(0,1)$, the exact zero-background exponent is stable as
+$p_0\downarrow0$ in the following sense. Set $t=(1-p_1)/(1-p_0)$. On every positive count, the
+operation at $p_1$ dominates $t$ times the one at $p_0$ in completely positive order. On zero
+counts they agree. The common trace is at least $\E_{p_0}t^{S_M}$, giving the same two exponent
+upper bounds as in \eqref{eq:exponent} with $\lambda=-\log t$ and $p=1-t$. For a lower bound, run
+a fixed finite block of the zero-background policy, output one bit indicating any detected miss,
+and repeat blocks independently. This uses at most the null budget under either positive
+parameter. If $\beta_i$ denotes the probability of no miss in a block, then $\beta_0\to1$ as
+$p_0\downarrow0$ and $\beta_1$ is fixed. For any $s\in(0,1)$ the Chernoff coefficient of the block
+is $\beta_0^{1-s}\beta_1^s+(1-\beta_0)^{1-s}(1-\beta_1)^s$, tending to $\beta_1^s$. Taking $s$ up
+to one and using arbitrarily long finite blocks of the zero-background policy proves convergence
+of the achievable exponent to \eqref{eq:exponent}.
+
+For finite blocks of length $L$, $1-\beta_0\le p_0 Lg(E)$ by a union bound on retained shifts. If
+$\beta_1\le e^{-RL}$, then $p_0 Lg(E)\le e^{-sRL/(1-s)}$ suffices for a repeated-block exponent at
+least $sR-(\log 2)/L$. With $L$ of order $\log(1/E)$ this gives an explicit, sufficient joint
+calibration regime. It does not assert the best tolerated background.
+
+\subsection{Positive-background example and finite-use risks}\label{sec:positive-exact}
+
+For the one-count amplifier on input support $\{\ket0,\ket1\}$ and gain parameter $q>1/2$,
+adjacent-number labels read the restoration bit, and the opportunity curve is
+\begin{equation}\label{eq:gone-again}
+ g(e)=q(1-q)\,[1+(2q-1)e],\qquad 0\le e\le1 .
+\end{equation}
+Theorem~\ref{thm:positive} therefore gives the exact exponent for Bernoulli mark laws
+$0<p_0<p_1<1$, and \eqref{eq:jump-criterion} gives the discontinuity. The maximizer $s_\ast$ of
+$C$ is independent of $a$, so the saturation condition can be checked from the two scalar
+crossings described in the Supplemental Material.
+
+\paragraph{Finite horizons.}
+A finite linear program optimizes the prior-mixture probability and energy spent at each pair of
+restored and missed counts. Its terminal loss is the smaller posterior, and it imposes both
+averaged budgets at every round. We solve this program through the displayed 20-call point. At
+longer horizons we report risks achieved by calibrated thresholds, evaluated by deterministic
+probability propagation, without asserting finite optimality. The finite LP and its numerical
+solution are documented in the Supplemental Material \cite{supp}.
+
+For $q=0.8$, $p_0=0.10$, $p_1=0.35$ and $E=0.10$, the exact adaptive exponent is $0.012452950$
+per call and equals the peak exponent. The independent-probe exponent is $0.008232719$, and the
+vacuum exponent is $0.007764902$. For $p_0=0.001$ with the other parameters fixed, the adaptive
+exponent is $0.052142682$, below the peak $0.052685748$. These are model predictions with a fixed
+restoration mechanism and calibrated parameters; the reproduction package recomputes them from the
+scalar formulas.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.98\linewidth]{positive-background-figure.pdf}
+\caption{The one-count instrument at fixed positive background ($q=0.8$, $p_0=0.10$,
+$p_1=0.35$). Left, exact asymptotic exponents versus budget. The open marker is the
+positive-budget right limit and the filled marker gives the exact vacuum value. Right, equal-prior
+finite-sample errors at $E=0.10$. Curves compare independent probes with achievable centered and
+moving thresholds. The three markers at 5, 10, and 20 calls are LP optima. Every call counts,
+including erasures.}\label{fig:positive}
+\end{figure}
+
+
+\paragraph{Finite component requirements.}
+The independent protocol uses a signal number comparator up to $\lceil E\rceil$ with one overflow
+outcome. If no access to each $\ell$ is required for the comparison, the external record can be
+reduced to $\ell=0$ versus $\ell>0$, while device recovery still uses $\ell$ internally. On inputs
+bounded by $B$, a detector that marks $\ell>J$ as overflow can be compared with the ideal
+experiment. For $1<t<(1-q)^{-1}$ its single-use overflow probability satisfies
+\begin{equation}\label{eq:overflow}
+ \Pr(\ell>J)\le t^{-J-1}\bigl[q/(1-(1-q)t)\bigr]^{B+1}.
+\end{equation}
+This follows from the negative-binomial probability generating function and remains valid for
+referenced inputs by taking the number marginal. A union bound counts overflow as failure through
+$M$ capped uses. If the calibrated finite-range instrument, including preparation and recovery,
+has trace distance (one half the trace norm) error at most $\xi$ for every referenced capped input,
+a telescoping replacement bounds a final distribution's variation distance by $M\xi$. Terminal
+errors can instead be included in the calibrated affinity when the independence model above
+applies. Counting the drive or recovery steps is separate: for distinct full uses the expected
+total number shifted into the reservoir is at most $M(E+1)(1-q)/q$, and a sequential
+single-photon return uses at most $\ell$ transfers on a record of count $\ell$. A finite-range
+proposal must specify the addressed range, component error and run duration before interpreting
+\eqref{eq:background} as a laboratory prediction.
+
+\section{Implications, scope, and status of the results}\label{sec:scope}
+
+The model gives two quantitative checks on a finite simulation or certificate. For a terminal dark
+statement, a cutoff chosen from joint probabilities can miss the conditional trajectory altogether.
+At fixed gain the exact frontier supplies the relevant endpoint energy and the cost in fresh
+records. For testing a known restoration failure mechanism, the correct statistical data are all
+attempts and the opportunity count, with energy constraints stated at the controller level. In
+particular, substituting a history-wise cap for a history-averaged cap can suppress an attainable
+adaptive gain. The instrument-level reduction gives a practical diagnostic for a monitored reset or
+correction. One can determine its opportunity curve by measuring input-dependent herald
+probabilities and then separately test whether the frontier probe reads the branch. At fixed
+common-support fault laws, ground and peak herald probabilities locate the jump regime. Calibrated
+branch laws and the curve at the operating budget give the predicted exponent. This interpretation
+requires accounting for missed flags, readout confusion and parameter drift in the instrument
+description. General energy-constrained distances and bosonic truncation methods
+\cite{shirokov,winter,tong} address approximation under broader assumptions, whereas the resource
+rates here use the recorded instrument explicitly.
+
+\subsection{What is proved, what is model-specific, and what is numerical}\label{sec:status}
+
+The results fall into four categories.
+\begin{itemize}\itemsep2pt
+\item \emph{Proved at finite horizon under explicit assumptions.} The reduction of
+Theorem~\ref{thm:reduction} is exact under Assumptions~\ref{as:support}--\ref{as:budget}. The
+finite LP of Theorem~\ref{thm:average} is exact for the one-count erasure model. The conditional
+vacuum frontier of Theorem~\ref{thm:vacuum} is exact for pure finite-energy inputs and rank-one
+terminal projections; the joint statement is a two-sided bound of fixed additive width.
+\item \emph{Proved asymptotically.} The exponent formulas of Theorems~\ref{thm:positive},
+\ref{thm:multi}, and~\ref{thm:exponent} are statements about the limit $M\to\infty$ at fixed
+budget. The zero-budget value and the right limit are different in the jump regime; the theorem
+states both and does not interchange the limits.
+\item \emph{Model-specific.} The thermal-qubit collision, the disjoint-support recursion
+\eqref{eq:singular}, the total-budget comparison, and the one-count amplifier application are
+calculations within the stated models. They illustrate the criteria; they are not universal
+statements about monitored devices.
+\item \emph{Numerical and physical.} The finite-horizon curves in
+Figs.~\ref{fig:frontier}--\ref{fig:positive} are model calculations. The implementation paragraphs
+identify operations that would be needed in a device and state which imperfections require
+calibration; they do not report measured performance.
+\end{itemize}
+
+\subsection{Verification and reproducibility}\label{sec:audit-summary}
+
+All mathematical statements are proved in Appendices~\ref{app:reduction}--\ref{app:schedule}. The
+numerical values quoted in \S\ref{sec:exponent} and \S\ref{sec:positive-exact} are recomputed by
+the scripts in the Supplemental Material and the GitHub release; the finite linear program is
+solved by an independent implementation; and the four figures are regenerated by the scripts. The
+Supplemental Material also contains the proof-status matrix, the counterexample search, and the
+detailed audit records. These records are reproducibility evidence, not a substitute for the
+proofs. The data and code are theoretical outputs, not experimental measurements.
+
+\subsection{Relation to the closest prior work}\label{sec:novelty}
+
+The reduction of Theorem~\ref{thm:reduction} is an instrument-level extension of the exact
+reduction of arbitrary adaptive strategies to randomized classical tests proved by Huang, Lami,
+and Wilde for environment-seizable bosonic dephasing channels \cite[Eqs.~(8)--(10)]{huang}. The
+technique---pulling the environment back through the adaptive strategy---is the same; what is new
+here is the trace-matched instrument class, the energy-dependent opportunity curve $g(e)$, and the
+hypothesis-specific roundwise budget. Energy-constrained channel discrimination was formalized by
+Wilde, Berta, Hirche, and Kaur \cite[Sec.~III F, Eq.~(40); Prop.~16]{wilde}, and energy-constrained
+upper bounds for fully adaptive bosonic protocols were proved by Huang, Lami, Singh, and Wilde
+\cite[Prop.~1]{hsingh}. The exact formula \eqref{eq:positive} is not implied by those bounds: it is
+an equality for the instrument model, not a bound for a general channel class.
+
+The zero-budget criterion \eqref{eq:jump-criterion} is a consequence of the opportunity curve and
+its behavior at the ground state; we did not find it in the fixed-cost controlled-sensing
+formulation of Nitinawarat, Atia, and Veeravalli \cite{nitin} or in the adaptive
+channel-discrimination literature \cite{hayashi,salek}. The strict improvement of the adaptive
+exponent over independent probes is budget-induced; it does not contradict the no-advantage
+theorems for unconstrained channel discrimination \cite{hayashi,salek,hirche}. The
+multi-hypothesis theorem is the fixed-horizon, roundwise-budget, instrument-level analogue of the
+region-achievability theorem of Hsu and Wang \cite[Thm.~2]{hsuwang}; it states the scalar minimum
+pairwise exponent, not the full region. The simultaneous-budget principle is therefore prior; the
+roundwise constraint, the instrument realization, and the jump criterion are the new elements.
+
+The bosonic amplifier frontiers of Theorems~\ref{thm:vacuum}--\ref{thm:robust} are related to
+energy-constrained bosonic discrimination and sensing
+\cite{huang,hsingh,nair,nairgain,oskouei,spedalieri}, but the question there is a dark-record
+energy at fixed gain, not a channel-discrimination exponent. Related energy-constrained
+active-testing and total-energy probe-optimality results appear in \cite{lobloch,gagatsos}; they
+address different models and do not contain the instrument reduction. The negative-binomial
+transition law
+\eqref{eq:kraus} is standard \cite{ivan}; the contribution here is the joint-versus-conditional
+frontier and its robustness to a vacuum floor. The total-budget comparison of
+Appendix~\ref{app:total-budget} is included because the total-budget and roundwise-budget
+exponents differ; the total-budget setting is the one used in the energy-constrained channel
+discrimination literature \cite{wilde}. A detailed theorem-by-theorem comparison, with verified
+bibliographic data, is given in the separate novelty audit that accompanies this revision. We do
+not claim that the literature search is exhaustive, and we do not use the absence of a prior
+statement as proof of novelty.
+
+\paragraph{Data availability.}
+\begin{sloppypar}
+No experimental data were used. The Python scripts and numerical data (CSV files) supporting the
+theoretical figures and benchmarks are available in GitHub release v3.0.0 of the project
+repository, \href{https://github.com/Expwy9264/monitored-quantum-dynamics/releases/tag/v3.0.0}{github.com/Expwy9264/monitored-quantum-dynamics/releases/tag/v3.0.0}.
+The release archive is the file \texttt{reproduction-code-and-data-v3.0.0.zip}. The revision's
+reproduction package, including the verification records described in
+\S\ref{sec:audit-summary}, is included with the submission. The numerical values are theoretical
+outputs, not experimental measurements.
+\end{sloppypar}
+
+\paragraph{Funding and conflicts of interest.}
+The author received no funding for this work and declares no competing interests.
+
+\paragraph{AI Use Disclosure.}
+The author set the research direction, chose the models and claims, and is responsible for the
+final text. OpenAI Codex (2026; exact build not recorded) assisted with literature searches,
+mathematical checking, numerical scripts, and drafting of the original v1.1.0 manuscript. The
+v2.0.0/v3.0.0 revision used a DeepSeek Harness coding agent (DeepSeek Flash model, 2026) for
+independent re-derivation, proof auditing, literature verification, numerical reproduction, and
+LaTeX editing. The author specified the checks, reviewed the audit records, and is responsible for
+verifying and approving the final text. The figures were plotted with Matplotlib from numerical
+calculations based on the theoretical models. No experimental data or AI image-generation tools
+were used. The author takes responsibility for the manuscript and its conclusions.
+
+
+\appendix
+\section{Proof of the exact reduction}\label{app:reduction}
+
+This appendix proves Theorem~\ref{thm:reduction}. We assume throughout that the public record
+alphabet is finite or countable and that the mark alphabet $\mathcal B$ is finite. At a finite
+horizon every refined history is then a finite word, so all regular conditional distributions
+below are elementary finite sums; no measure-theoretic selection argument is needed.
+
+\subsection{Refined histories and likelihood factorization}\label{app:refined}
+
+Fix a horizon $M$ and a quantum strategy. A \emph{refined history} is a word
+\begin{equation}
+ \omega=(x_1,b_1,c_1,\ldots,x_M,b_M,c_M,d),
+\end{equation}
+where $x_t$ is the public record of call $t$ (including an erasure symbol), $b_t\in\mathcal B$ is
+the hidden mark when $x_t$ is an opportunity and $b_t=\varnothing$ otherwise, $c_t$ is the
+controller's classical outcome at round $t$, and $d$ is the terminal decision. The controller's
+operations at round $t$ are measurable functions of the past $(x_{<t},c_{<t})$; the mark $b_t$ is
+not available to the controller unless the public record reveals it.
+
+Let $N_b(\omega)=\#\{t:\ b_t=b\}$ be the mark counts and let $N(\omega)=(N_b(\omega))_b$.
+
+\begin{lemma}[Likelihood factorization]\label{lem:factor}
+There is a nonnegative weight $w(\omega)$, depending on the strategy but not on the hypothesis,
+such that for every hypothesis $i$
+\begin{equation}\label{eq:factor}
+ \Pp_i(\dd\omega)=w(\dd\omega)\prod_{b\in\mathcal B}\mu_i(b)^{N_b(\omega)}.
+\end{equation}
+Consequently, for any reference law $\mu_{\rm ref}$ positive on $\mathcal B$,
+\begin{equation}\label{eq:rn}
+ \frac{\dd\Pp_i}{\dd\Pp_{\rm ref}}(\omega)
+ =\prod_{b\in\mathcal B}\Big(\frac{\mu_i(b)}{\mu_{\rm ref}(b)}\Big)^{N_b(\omega)} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We prove \eqref{eq:factor} by induction on the number of calls, keeping the unnormalized joint
+state of signal, controller, references, and the classical transcript. Suppose that after $t-1$
+calls the unnormalized state conditioned on a refined prefix $\omega_{<t}$ is
+$w(\omega_{<t})\rho(\omega_{<t})$, where $\rho$ is a density operator common to all hypotheses
+that give the prefix positive probability, and $w$ is hypothesis independent. This is true at
+$t=1$ because the initial state is common. At call $t$ the controller applies a
+hypothesis-independent CPTP map determined by $\omega_{<t}$; this preserves the factorization.
+The instrument then acts. For a non-opportunity record the operation is hypothesis independent by
+Assumption~\ref{as:instrument}, so the factorization is preserved. For an opportunity record $x$
+with mark $b$, the operation is $\mu_i(b)\mathcal J_{x,b}$; the scalar $\mu_i(b)$ multiplies the
+weight, while $\mathcal J_{x,b}$ is hypothesis independent. The controller's classical outcome
+$c_t$ is generated by a hypothesis-independent CPTP map, so it contributes a
+hypothesis-independent factor. Induction gives
+$w(\omega)=w(\omega_{<M+1})\prod_t\mu_i(b_t)$ with the empty product for erasures, which is
+\eqref{eq:factor}. Equation~\eqref{eq:rn} follows by dividing the two densities and using
+$\Pp_{\rm ref}(\dd\omega)=w(\dd\omega)\prod_b\mu_{\rm ref}(b)^{N_b}$.
+\end{proof}
+
+\begin{remark}[Zero mark probabilities]\label{rem:zero}
+If $\mu_i(b)=0$ and $N_b(\omega)>0$, then \eqref{eq:factor} gives $\Pp_i(\omega)=0$, as it should.
+The reference law has $\mu_{\rm ref}>0$, so \eqref{eq:rn} is a density on the full refined space.
+In the sequel we only condition on count vectors $N$ that have positive probability under the
+hypotheses being compared; for such $N$, every mark with $N_b>0$ lies in the support of each of
+those hypotheses, and the ratio in \eqref{eq:rn} is finite and nonzero.
+\end{remark}
+
+\subsection{Count sufficiency}\label{app:sufficiency}
+
+\begin{lemma}[Counts are sufficient]\label{lem:sufficient}
+Fix a count vector $N$ and let $S(N)=\{i:\Pp_i(N)>0\}$. For all $i,j\in S(N)$, the conditional
+distribution of the refined history given $N$ is the same under $\Pp_i$ and $\Pp_j$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:factor}, for $\omega$ with count vector $N$,
+\begin{equation}
+ \Pp_i(\dd\omega\mid N)
+ =\frac{w(\dd\omega)\prod_b\mu_i(b)^{N_b}}{\int w(\dd\omega')\prod_b\mu_i(b)^{N_b'}}
+ =\frac{w(\dd\omega)}{\int w(\dd\omega')},
+\end{equation}
+because the mark factor is a constant on the event $\{N(\omega)=N\}$ and cancels. The right-hand
+side does not depend on $i$. The same computation applies to $j\in S(N)$.
+\end{proof}
+
+\begin{lemma}[Support preservation]\label{lem:support}
+Suppose that under hypothesis $i$ the unconditional signal state before call $t$ is supported in
+$\mathcal S$. Then the refined conditional signal state before call $t$ is supported in
+$\mathcal S$ for $\Pp_i$-almost every refined history.
+\end{lemma}
+
+\begin{proof}
+Let $\rho_t(\omega)$ be the conditional signal state given the refined past and let
+$\bar\rho_t=\int\rho_t(\omega)\Pp_i(\dd\omega)$ be the unconditional state, which is supported in
+$\mathcal S$ by Assumption~\ref{as:support}. For any unit $\varphi\in\mathcal S^\perp$,
+\begin{equation}
+ 0=\bra\varphi\bar\rho_t\ket\varphi=\int\bra\varphi\rho_t(\omega)\ket\varphi\,\Pp_i(\dd\omega).
+\end{equation}
+The integrand is nonnegative, so it vanishes almost surely. Since $\mathcal S^\perp$ is
+finite-dimensional, a countable dense set of $\varphi$ gives the claim.
+\end{proof}
+
+\subsection{Quantum to classical}\label{app:q2c}
+
+Let $e_t(\omega)$ be the conditional mean signal energy before call $t$ and let
+$a_t(\omega)=\Tr(F\rho_t(\omega))$ be the conditional opportunity probability. Both are functions
+of the refined past. Let $N_t(\omega)$ be the count vector before call $t$.
+
+\begin{lemma}[Compressed action]\label{lem:compressed}
+For each $t$ and each count vector $N$ with $\Pp_i(N)>0$, define
+\begin{equation}
+ \bar e_t(N)=\E_i[e_t\mid N_t=N],\qquad \bar a_t(N)=\E_i[a_t\mid N_t=N].
+\end{equation}
+These do not depend on $i$ on the set where the posterior is positive. Moreover
+$\bar a_t(N)\le g(\bar e_t(N))$.
+\end{lemma}
+
+\begin{proof}
+The independence of $i$ is Lemma~\ref{lem:sufficient}. By Lemma~\ref{lem:support}, the refined
+state is supported in $\mathcal S$ almost surely, so $a_t(\omega)\le g(e_t(\omega))$ by the
+definition of $g$. Jensen's inequality for the concave function $g$ gives
+\begin{equation}
+ \bar a_t(N)=\E[a_t\mid N]\le\E[g(e_t)\mid N]\le g(\E[e_t\mid N])=g(\bar e_t(N)).
+\end{equation}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:reduction}, quantum to classical]
+Fix a quantum strategy and let $R$ be its Bayes risk. We construct a classical strategy with risk
+at most $R$ and expected cost at most $E$ at every round under every hypothesis.
+
+At round $t$, on count vector $N_t=N$, the classical strategy uses action $\bar e_t(N)$ and thins
+the offered opportunity to probability
+\begin{equation}\label{eq:thin}
+ q_t(N)=
+ \begin{cases}
+ \bar a_t(N)/g(\bar e_t(N)),& g(\bar e_t(N))>0,\\
+ 0,& g(\bar e_t(N))=0.
+ \end{cases}
+\end{equation}
+Lemma~\ref{lem:compressed} gives $q_t(N)\in[0,1]$. On a retained opportunity the classical
+experiment reports a mark $b\sim\mu_i$. By the trace-matching identity
+$\sum_b\mu_i(b)\mathcal J_{x,b}^\dagger(I)=F_x$, the conditional mark distribution given an
+opportunity is $\mu_i$, independently of the refined state; this is the only place where trace
+matching is used.
+
+We claim that, under every hypothesis $i$, the law of the count process
+$(N_1,\ldots,N_M)$ is the same as in the quantum strategy. We prove this by induction on $t$.
+Conditional on $N_t=N$, the quantum opportunity probability is $\bar a_t(N)$ by definition, and
+the mark distribution on an opportunity is $\mu_i$. The classical action produces an opportunity
+with probability $g(\bar e_t(N))$ and retains it with probability $q_t(N)$, so the retained
+opportunity probability is $\bar a_t(N)$; on a retained opportunity the mark is $\mu_i$. Discarded
+opportunities are declared erasures, which is exactly the erasure event of the classical
+experiment. Hence the conditional law of $(N_{t+1}-N_t)$ given $N_t$ is the same. Induction from
+$N_1=0$ proves the claim.
+
+The terminal decision: by Lemma~\ref{lem:sufficient}, the posterior distribution of the hypothesis
+given the full refined history depends only on $N_M$. Hence the Bayes-optimal decision based on
+$N_M$ has risk no larger than the original decision, which may depend on the finer refined
+history. Sampling the original decision (which has a hypothesis-independent conditional law given
+$N_M$) would give exactly $R$; the optimal count-based decision can only improve it. Thus the
+classical strategy has risk at most $R$.
+
+Budget: under hypothesis $i$, the expected action cost at round $t$ is
+\begin{equation}
+ \E_i[\bar e_t(N_t)]=\E_i\big[\E_i[e_t\mid N_t]\big]=\E_i[e_t]\le E
+\end{equation}
+by Assumption~\ref{as:budget}. Thinning does not change the cost. This holds for every $t$ and
+every $i$. Therefore the classical infimum is at most the quantum infimum.
+\end{proof}
+
+\subsection{Classical to quantum}\label{app:c2q}
+
+\begin{proof}[Proof of Theorem~\ref{thm:reduction}, classical to quantum]
+Let a classical strategy be given. At round $t$, on count vector $N$, it prescribes an action
+$e_t(N)\in[0,B]$, a thinning probability $q_t(N)\in[0,1]$, and a terminal decision. By
+Assumption~\ref{as:frontier}, for each $e$ there is a probe $\rho_e$ on $\mathcal S$ with
+$\Tr(H\rho_e)\le e$ and $\Tr(F\rho_e)=g(e)$, together with a hypothesis-independent decoder that
+recovers the mark on an opportunity. The quantum implementation prepares $\rho_{e_t(N)}$,
+applies the instrument, decodes the mark if an opportunity occurs, and thins the opportunity with
+probability $q_t(N)$ using fresh controller randomness; a discarded opportunity is treated as an
+erasure. The mark distribution on a retained opportunity is $\mu_i$ by trace matching, and the
+opportunity probability is $q_t(N)g(e_t(N))$. This is exactly the classical law. The expected
+signal energy at round $t$ is at most $\E_i[e_t(N_t)]\le E$. The terminal decision is implemented
+by the same classical computation on the count record. Hence the quantum infimum is at most the
+classical infimum.
+
+Combining the two directions gives equality. The construction uses only finitely many actions at a
+finite horizon because there are finitely many count vectors $N$ with $\sum_bN_b\le t\le M$.
+\end{proof}
+
+\subsection{Sharpness of the assumptions}\label{app:sharpness}
+
+The two structural assumptions are not redundant.
+\begin{itemize}\itemsep2pt
+\item \emph{Trace matching.} If the opportunity effect depends on the mark, the public opportunity
+probability is $\sum_b\mu_i(b)f_b$ rather than a common $a$, and the classical experiment with a
+single rate $g(e)$ loses the information in the public record. The example in
+\S\ref{sec:reduction} with herald effects $f_0I$ and $f_1I$ shows that this information can
+identify the hypothesis on vacuum.
+\item \emph{Frontier readability.} The qubit example in \S\ref{sec:reduction} with opportunity
+effect $\operatorname{diag}(f_0,f_1)$ obeys trace matching but not readability; its optimum is
+constant in $E$, whereas the reduced experiment with a readable mark would predict a nontrivial
+dependence.
+\item \emph{Fresh environments.} If a single hidden mark is drawn once and repeated, the transcript
+is dominated by one draw and the error stays bounded away from zero; the memoryless reduction does
+not apply.
+\item \emph{Support and re-preparation.} If the signal input is not restricted to a fixed
+finite-dimensional support, the function $g$ need not be continuous at zero and the frontier
+argument can fail; the infinite-dimensional example in \S\ref{sec:universal-exponent} shows a jump
+for independent probes.
+\end{itemize}
+These are failures of the hypotheses, not counterexamples to Theorem~\ref{thm:reduction} under
+Assumptions~\ref{as:support}--\ref{as:budget}.
+
+\section{Proof of the exponent theorem}\label{app:positive-proof}
+
+\subsection{The Chernoff function}\label{app:chernoff}
+
+Let $\mu_0\ne\mu_1$ have common finite support and let $a_\star=g(B)>0$. Define
+$R(s)=\sum_b\mu_0(b)^{1-s}\mu_1(b)^s$ and $C(s)=-\log[1-a_\star+a_\star R(s)]$.
+
+\begin{lemma}\label{lem:C}
+The function $C$ is strictly concave on $[0,1]$, $C(0)=C(1)=0$, $C'(0)=a_\star D_0$,
+$C'(1)=-a_\star D_1$, and $C$ has a unique maximizer $s_\ast\in(0,1)$. The same statements hold
+for $C_a$ with $a$ replacing $a_\star$, and the maximizer is the same for every $a>0$.
+\end{lemma}
+
+\begin{proof}
+Let $L_1=\log[\mu_1(b)/\mu_0(b)]$ on an opportunity. Under $Q_0^{a_\star}$,
+$\E[e^{sL_1}]=1-a_\star+a_\star R(s)=e^{-C(s)}$. Since $\mu_0\ne\mu_1$, $L_1$ is nonconstant on a
+set of positive probability, so the log-moment-generating function $\log\E[e^{sL_1}]$ is strictly
+convex; hence $C$ is strictly concave. The endpoint values are $R(0)=R(1)=1$. Differentiating,
+$C'(s)=-a_\star R'(s)/(1-a_\star+a_\star R(s))$, and
+$R'(0)=\sum_b\mu_0\log(\mu_1/\mu_0)=-D_0$,
+$R'(1)=\sum_b\mu_1\log(\mu_1/\mu_0)=D_1$; this gives the endpoint derivatives. Strict concavity
+with $C'(0)>0>C'(1)$ gives a unique interior maximizer. For general $a>0$,
+$C_a'(s)=-aR'(s)/(1-a+aR(s))$, whose zero is $R'(s)=0$, independent of $a$.
+\end{proof}
+
+\subsection{The peak experiment}\label{app:peak}
+
+Let $Q_i=Q_i^{a_\star}$ and let $L_n=\log(\dd Q_1^n/\dd Q_0^n)$ be the log-likelihood ratio of $n$
+i.i.d.\ peak observations. Define
+\begin{equation}\label{eq:Hn}
+ H_n(\ell)=\E_{Q_0}\big[\min\{1,e^{L_n-\ell}\}\big],\qquad \ell\ge0 .
+\end{equation}
+This is the minimum sum error of a test between $Q_0^n$ and the measure with density $e^{-\ell}$
+relative to $Q_0^n$, and it is the error governing a suffix whose likelihood threshold has been
+shifted by $\ell$.
+
+\begin{lemma}[Uniform tilted-measure asymptotics]\label{lem:tilt}
+Let $\mu_0\ne\mu_1$ have common finite support with $\mu_0(b),\mu_1(b)>0$ for every $b$. Put
+$X=\log(\mu_1(b)/\mu_0(b))$ under $Q_0=Q_0^{a_\star}$, $L_n=\sum_{i=1}^nX_i$, and
+\begin{equation}\label{eq:psi}
+ \psi(\alpha)=\max_{0\le s\le1}\{s\alpha+C(s)\},\qquad \alpha\ge0 .
+\end{equation}
+Then for every $C_0<\infty$ and $\eta>0$ there is $n_0$ such that for all $n\ge n_0$ and all
+$\ell\in[0,C_0n]$,
+\begin{equation}\label{eq:Hlower}
+ \exp\big(-n\psi(\ell/n)-\eta n\big)\le H_n(\ell)\le\exp\big(-n\psi(\ell/n)\big).
+\end{equation}
+In particular $-\log H_n(\ell)=n\psi(\ell/n)+O(n^{2/3})$, uniformly in $\ell\in[0,C_0n]$.
+\end{lemma}
+
+\begin{proof}
+\emph{Boundedness and uniform variance.} Since the support is finite and both laws are positive
+on it,
+\begin{equation}
+ M:=\max_b|\log(\mu_1(b)/\mu_0(b))|<\infty,\qquad |X|\le M .
+\end{equation}
+For $s\in[0,1]$ let $Q_s$ be the product law with one-symbol density
+$\dd Q_s/\dd Q_0=e^{sX+C(s)}$. Then
+\begin{equation}
+ m(s):=\E_sX=-C'(s),\qquad \sigma^2(s):=\operatorname{Var}_sX=-C''(s).
+\end{equation}
+The function $C$ is smooth on $[0,1]$ and strictly concave by Lemma~\ref{lem:C}. We claim
+$\sigma^2(s)>0$ for every $s\in[0,1]$. If $\sigma^2(s_0)=0$, then $X$ is constant $Q_{s_0}$-almost
+surely; since $Q_{s_0}$ is positive on the common support, $X$ is constant on the support. For
+$s_0=0$ this contradicts $\mu_0\ne\mu_1$. For $s_0=1$, constancy would give $\mu_1=c\mu_0$ on the
+support; summing over $b$ gives $c=1$, again a contradiction. For $s_0\in(0,1)$ the same argument
+applies because $Q_{s_0}$ is positive on the support. Thus $\sigma^2(s)>0$ for all $s$, and by
+continuity on the compact interval
+\begin{equation}\label{eq:sigmamin}
+ \sigma_{\min}^2:=\min_{0\le s\le1}\sigma^2(s)>0 .
+\end{equation}
+Moreover $\E_s|X-m(s)|^3\le(2M)^3$ for every $s$.
+
+\emph{Berry--Esseen, uniformly in $s$.} By the Berry--Esseen theorem for bounded i.i.d.\
+variables, there is an absolute constant $C_{\rm BE}$ such that for every $s\in[0,1]$, every
+$n\ge1$, and every real $x$,
+\begin{equation}\label{eq:BE}
+ \Big|\Pp_s\Big\{\frac{L_n-nm(s)}{\sigma(s)\sqrt n}\le x\Big\}-\Phi(x)\Big|
+ \le\frac{K_{\rm BE}}{\sqrt n},\qquad
+ K_{\rm BE}:=\frac{C_{\rm BE}(2M)^3}{\sigma_{\min}^3},
+\end{equation}
+where $\Phi$ is the standard normal distribution function. The bound is uniform in $s$ and $n$
+because the third absolute moment is bounded by $(2M)^3$ and the variance is bounded below by
+$\sigma_{\min}^2$.
+
+\emph{Upper bound.} For $s\in[0,1]$, $\min\{1,e^{x}\}\le e^{sx}$ for every real $x$. Hence
+\begin{equation}
+ H_n(\ell)\le\E_0[e^{s(L_n-\ell)}]=e^{-s\ell-nC(s)} .
+\end{equation}
+Taking the maximum over $s$ gives the upper bound in \eqref{eq:Hlower}.
+
+\emph{Lower bound.} Put $\alpha=\ell/n$ and let $s_n$ be the smallest maximizer of the concave
+function $\phi_n(s)=s\ell+nC(s)=n\{s\alpha+C(s)\}$. The right derivative at $0$ is
+$n(\alpha+C'(0))=n(\alpha+a_\star D_0)>0$ for $\alpha\ge0$, so $s_n\in(0,1]$.
+
+\emph{Case $s_n<1$.} Then $s_n$ is an interior maximizer, so $\ell+nC'(s_n)=0$, i.e.,
+$nm(s_n)=\ell$. Let $\Delta_n=n^{2/3}$ and $A_n=\{L_n\in[\ell,\ell+\Delta_n]\}$. By
+\eqref{eq:BE},
+\begin{equation}
+ \Pp_{s_n}(A_n)
+ \ge\Phi\Big(\frac{\Delta_n}{\sigma(s_n)\sqrt n}\Big)-\Phi(0)-\frac{2K_{\rm BE}}{\sqrt n}
+ \ge\frac13
+\end{equation}
+for all sufficiently large $n$, uniformly in $s_n$, because
+$\Delta_n/(\sigma(s_n)\sqrt n)\ge n^{1/6}/\sigma_{\max}\to\infty$, where
+$\sigma_{\max}=\max_{0\le s\le1}\sigma(s)<\infty$. On $A_n$ we have
+$L_n\ge\ell$, so $\min\{1,e^{L_n-\ell}\}=1$, and $e^{-s_nL_n}\ge e^{-s_n(\ell+\Delta_n)}$.
+The change of measure gives
+\begin{equation}
+ H_n(\ell)=e^{-nC(s_n)}\E_{s_n}\big[e^{-s_nL_n}\min\{1,e^{L_n-\ell}\}\big]
+ \ge\frac13 e^{-nC(s_n)-s_n\ell-s_n\Delta_n}
+ \ge\frac13 e^{-n\psi(\alpha)-n^{2/3}},
+\end{equation}
+because $s_n\ell+nC(s_n)=n\psi(\alpha)$ and $s_n\le1$.
+
+\emph{Case $s_n=1$.} Then the right derivative at $1$ is nonnegative,
+$\ell+nC'(1)\ge0$, i.e., $\ell\ge-nC'(1)=na_\star D_1$. At $s=1$ the change of measure is exact:
+\begin{equation}
+ H_n(\ell)=e^{-\ell}\Pp_1\{L_n\le\ell\}+\Pp_0\{L_n>\ell\}
+ \ge e^{-\ell}\Pp_1\{L_n\le\ell\}.
+\end{equation}
+Under $Q_1$, the mean of $L_n$ is $nm(1)=-nC'(1)=na_\star D_1\le\ell$. Berry--Esseen at
+$a=(\ell-nm(1))/(\sigma(1)\sqrt n)\ge0$ gives
+\begin{equation}
+ \Pp_1\{L_n\le\ell\}\ge\Phi(a)-\frac{K_{\rm BE}}{\sqrt n}\ge\frac12-\frac{K_{\rm BE}}{\sqrt n}
+ \ge\frac13
+\end{equation}
+for all sufficiently large $n$. Since $\psi(\alpha)=\alpha+C(1)=\ell/n$ at $s=1$, we obtain
+$H_n(\ell)\ge\frac13 e^{-n\psi(\alpha)}$.
+
+In both cases, for all sufficiently large $n$,
+\begin{equation}
+ H_n(\ell)\ge e^{-n\psi(\alpha)-n^{2/3}-\log3}.
+\end{equation}
+Given $\eta>0$, choose $n_0$ so that $n^{2/3}+\log3\le\eta n$ for $n\ge n_0$. The constants
+$M,\sigma_{\min},\sigma_{\max},K_{\rm BE}$ do not depend on $\ell$ or $n$, and the two cases exhaust
+$s_n\in(0,1]$, so the bound is uniform in $\ell\in[0,C_0n]$. This proves \eqref{eq:Hlower}
+and the displayed asymptotic.
+\end{proof}
+
+\begin{remark}
+The common finite support is used twice: it makes $X$ bounded (so Berry--Esseen applies with a
+finite third moment) and it makes the variance positive on the whole interval (so the lower
+bound is uniform in the tilt). If the supports differ, $X$ can be $\pm\infty$ and the lemma is
+false; the theorem therefore states the common-support hypothesis explicitly.
+\end{remark}
+
+\subsection{Converse: upper bound on the exponent}\label{app:converse}
+
+\begin{proof}[Proof of $\gamma(E)\le\min\{\Gamma_0,\Gamma_1\}$]
+If $a_\star=0$ there are no opportunities and the exponent is zero; assume $a_\star>0$. Fix a
+strategy and a terminal test. Let $L_t$ be the log-likelihood ratio of the refined transcript under
+hypothesis $1$ relative to hypothesis $0$. For equal priors the minimum sum error of any test is at
+least $\E_0[\min\{1,e^{L_M}\}]$, and the Bayes risk is half of it.
+
+First suppose $D_0=\infty$. Then $\Gamma_0=\max_sC(s)=C_{\rm pk}$. Ignoring the budget, the peak
+experiment is available and its error is at least $\exp(-MC_{\rm pk}-o(M))$ by
+Lemma~\ref{lem:tilt} with $\ell=0$. Hence the exponent is at most $C_{\rm pk}=\Gamma_0$. The
+mirror argument gives the bound $\Gamma_1$ when $D_1=\infty$. If both are infinite, both bounds
+coincide with $C_{\rm pk}$.
+
+Now suppose $D_0<\infty$. Fix $\tau\in[0,1]$ and $\delta>0$; put $t=\lfloor\tau M\rfloor$ and
+$\ell=t(g(E)D_0+\delta)$. If $t=0$ the prefix is trivial and the argument below is replaced by the
+direct peak bound, which is no larger than $\Gamma_0$ because $\Gamma_0\le C_{\rm pk}$. For $t\ge1$,
+the chain rule for relative entropy gives
+\begin{equation}\label{eq:chain}
+ \E_0[-L_t]=D(\Pp_0^t\|\Pp_1^t)
+ =\sum_{r<t}\E_0[a_rD_0]\le t\,g(E)D_0,
+\end{equation}
+where the last inequality uses $\E_0[a_r]\le g(\E_0[e_r])\le g(E)$ by Jensen and
+Assumption~\ref{as:budget}. Also $\E_0[e^{L_t}]=1$, so $\E_0(L_t)_+\le1$. Markov's inequality
+gives
+\begin{equation}
+ \Pp_0\{-L_t\le\ell\}
+ \ge1-\frac{t g(E)D_0+1}{t(g(E)D_0+\delta)}
+ \ge c(\delta)>0
+\end{equation}
+for all sufficiently large $t$. Let $A$ be this event.
+
+On $A$, $L_t\ge-\ell$. Since $\min\{1,e^x\}$ is nondecreasing,
+\begin{equation}
+ \E_0[\mathbf 1_A\min\{1,e^{L_M}\}]
+ \ge\E_0[\mathbf 1_A\min\{1,e^{L_M-L_t-\ell}\}]
+ = \Pp_0(A)\,\E_{Q_0^A}\big[\min\{1,e^{L^{\rm suf}-\ell}\}\big],
+\end{equation}
+where $L^{\rm suf}=L_M-L_t$ and $Q_0^A$ is the conditional law of the suffix given $A$ under
+hypothesis $0$. Conditional on any prefix, the suffix strategy is a valid adaptive strategy with a
+common initial state. By the thinning argument, every such strategy is simulated by independent
+peak experiments with the same observation law: at each suffix step, thin a peak opportunity of
+probability $a_\star$ to the strategy's opportunity probability, independently of the offered
+mark. Hence the set of achievable suffix laws is contained in the set of peak-based laws, and the
+minimum of $\E[\min\{1,e^{L^{\rm suf}-\ell}\}]$ over suffix strategies is at least
+$H_{M-t}(\ell)$. Therefore the sum error is at least $c(\delta)H_{M-t}(\ell)$.
+
+By Lemma~\ref{lem:tilt} and $\ell=t(g(E)D_0+\delta)$ with $t\le M$,
+\begin{equation}
+ -\frac1M\log\big[c(\delta)H_{M-t}(\ell)\big]
+ \le\max_{0\le s\le1}\Big\{(1-\tau)C(s)+\tau s(g(E)D_0+\delta)\Big\}+o(1).
+\end{equation}
+Taking the limsup in $M$, then $\delta\downarrow0$, and then the infimum over $\tau\in[0,1]$,
+\begin{equation}\label{eq:infmax}
+ \gamma(E)\le\inf_{0\le\tau\le1}\max_{0\le s\le1}\{(1-\tau)C(s)+\tau s\,g(E)D_0\}.
+\end{equation}
+The same argument with the roles of $0$ and $1$ exchanged gives
+\begin{equation}
+ \gamma(E)\le\inf_{0\le\tau\le1}\max_{0\le s\le1}\{(1-\tau)C(s)+\tau(1-s)g(E)D_1\}.
+\end{equation}
+It remains to evaluate the first infimum. Let $d=g(E)D_0$ and
+$M_0=\max_s\min\{C(s),sd\}$. For every $\tau$ and every $s$,
+$(1-\tau)C(s)+\tau sd\ge\min\{C(s),sd\}$, so the infimum is at least $M_0$. For the reverse
+inequality, if $s_\ast d\ge C_{\rm pk}$, take $\tau=0$: the maximum is $C_{\rm pk}=M_0$. If
+$0<s_\ast d<C_{\rm pk}$, let $s_1\in(s_\ast,1)$ be the unique solution of $C(s_1)=s_1d$ (it
+exists because $C(s_\ast)>s_\ast d$ and $C(1)=0<d$). Set
+$\tau=-C'(s_1)/(d-C'(s_1))\in(0,1)$. The derivative of
+$(1-\tau)C(s)+\tau sd$ at $s_1$ is zero, and concavity makes $s_1$ the maximizer; the maximum
+equals $(1-\tau)C(s_1)+\tau s_1d=C(s_1)=M_0$. Hence the infimum is $M_0$. This proves
+$\gamma(E)\le\Gamma_0$, and the mirror gives $\gamma(E)\le\Gamma_1$.
+\end{proof}
+
+\subsection{Achievability: lower bound on the exponent}\label{app:achieve}
+
+\begin{proof}[Proof of $\gamma(E)\ge\min\{\Gamma_0,\Gamma_1\}$]
+Assume $a_\star>0$. Choose $e_b<E$ and positive $v_0<g(e_b)D_0$, $v_1<g(e_b)D_1$. Choose
+$\theta>0$ small enough that
+\begin{equation}\label{eq:theta}
+ e^{\theta v_i-C_{g(e)}( \theta)}\le1\quad\text{and}\quad
+ e^{\theta v_i-C_{g(e)}(1-\theta)}\le1
+\end{equation}
+for $i=0,1$ and $e\in\{e_b,B\}$. This is possible because the derivatives at $\theta=0$ are
+$v_i-g(e)D_i<0$ (using $g(e_b)\le g(B)$ for the peak action). Set
+\begin{equation}
+ h=\theta^{-1}\log\frac{B-e_b}{E-e_b}.
+\end{equation}
+
+\emph{Strategy.} At round $k$, compute the log-likelihood ratio $L_k$ of the refined transcript
+under hypothesis $1$ relative to hypothesis $0$. If
+\begin{equation}\label{eq:corridor}
+ -v_0k+h\le L_k\le v_1k-h,
+\end{equation}
+use the peak probe $e=B$; otherwise use the baseline probe $e_b$. At $k=0$ the corridor is empty,
+so the first action is baseline.
+
+\emph{Budget.} Under hypothesis $0$, the process $e^{\theta(L_k+v_0k)}$ is a supermartingale by
+\eqref{eq:theta}: the conditional factor at any action is
+$e^{\theta v_0}\E_0[e^{\theta\Delta L}\mid\text{past}]
+=e^{\theta v_0-C_{a}(\theta)}\le e^{\theta v_0-C_{g(e)}(\theta)}\le1$, where $a\le g(e)$ is the
+action's opportunity probability and $C_a(\theta)$ is increasing in $a$. Hence
+$\E_0[e^{\theta(L_k+v_0k)}]\le1$. The peak action at round $k+1$ requires
+$L_k\ge-v_0k+h$, so
+\begin{equation}
+ \Pp_0(\text{peak at }k+1)\le\Pp_0\{L_k+v_0k\ge h\}\le e^{-\theta h}.
+\end{equation}
+Under hypothesis $1$, the mirrored supermartingale for $e^{\theta(-L_k+v_1k)}$ and the condition
+$L_k\le v_1k-h$ give the same bound. Therefore, under either hypothesis,
+\begin{equation}\label{eq:budget-corridor}
+ \E_i[e_{k+1}]\le e_b+(B-e_b)e^{-\theta h}=E.
+\end{equation}
+This holds at every round and under each hypothesis separately.
+
+\emph{Error.} Partition the terminal histories by the last round $k$ at which a baseline action
+was used (with $k=0$ allowed and with the convention that $k=M$ means the last action is
+baseline). Histories with no baseline action are all-peak and are treated separately. If the last
+baseline is at $k$, then $L_k$ lies outside the corridor. Consider the left side
+$L_k<-v_0k+h$. For any $s\in[0,1]$,
+\begin{equation}
+ \min\{\Pp_0(\omega),\Pp_1(\omega)\}\le\Pp_0(\omega)^{1-s}\Pp_1(\omega)^s
+ =\Pp_0(\omega)e^{sL_k(\omega)}
+ \le\Pp_0(\omega)e^{s(-v_0k+h)}.
+\end{equation}
+The suffix consists of $M-k$ peak actions. Conditional on the prefix, the suffix observations are
+i.i.d.\ peak, so
+\begin{equation}
+ \sum_{\text{suffixes}}\Pp_0(\text{suf})^{1-s}\Pp_1(\text{suf})^s
+ =\E_{Q_0}\big[e^{sL_{M-k}}\big]=e^{-(M-k)C(s)}.
+\end{equation}
+Summing over prefixes with $\sum\Pp_0(\text{prefix})\le1$,
+\begin{equation}\label{eq:left}
+ \sum_{\omega:\ \text{left, last baseline }k}\min\{\Pp_0,\Pp_1\}
+ \le e^{s h-sv_0k-(M-k)C(s)}.
+\end{equation}
+The right side $L_k>v_1k-h$ is handled by exchanging the roles of $0$ and $1$ and using
+$(1-s)$; its contribution is at most
+$e^{(1-s)h-(1-s)v_1k-(M-k)C(s)}$. The all-peak histories contribute at most
+$e^{-MC_{\rm pk}+o(M)}$ by the Chernoff bound.
+
+For fixed $s$, the exponent in \eqref{eq:left} is
+$-s v_0k-(M-k)C(s)$ up to the constant $sh$. If $C(s)>sv_0$ the maximum over $k\in[0,M]$ is at
+$k=0$ and the exponent is $-C(s)$; if $C(s)<sv_0$ it is at $k=M$ and the exponent is $-sv_0$.
+Summing the $M+1$ terms gives a factor $M+1$, which is subexponential. Hence the left contribution
+is at most $\exp(-M\min\{C(s),sv_0\}+o(M))$. Optimizing over $s$,
+\begin{equation}
+ \text{left}\le\exp\big(-M\max_s\min\{C(s),sv_0\}+o(M)\big).
+\end{equation}
+The right contribution is at most
+$\exp(-M\max_s\min\{C(s),(1-s)v_1\}+o(M))$, and the all-peak term has exponent $C_{\rm pk}$, which
+is at least $\min\{\Gamma_0(v_0),\Gamma_1(v_1)\}$ because $\Gamma_i(v)\le C_{\rm pk}$ for every
+$v$. Therefore the total sum error is at most
+\begin{equation}
+ \exp\big(-M\min\{\Gamma_0(v_0),\Gamma_1(v_1)\}+o(M)\big).
+\end{equation}
+Let $v_i\uparrow g(e_b)D_i$ and then $e_b\uparrow E$. By continuity of $g$ at $E$ (concavity on
+$[0,B]$ and left continuity at $B$) and continuity of the variational expression in $v_i$, this
+gives $\gamma(E)\ge\min\{\Gamma_0(E),\Gamma_1(E)\}$.
+\end{proof}
+
+\subsection{Consequences}\label{app:consequences}
+
+\paragraph{The zero-budget value and the jump.}
+At $E=0$, Assumption~\ref{as:budget} forces $e_t=0$ almost surely. The experiment is then i.i.d.\
+with opportunity probability $a_0$, and the Chernoff exponent is
+$\max_sC_{a_0}(s)=C_{a_0}(s_\ast)$; this is the exact exponent by the i.i.d.\ Chernoff theorem. The
+right limit is $\min\{\Gamma_0(0+),\Gamma_1(0+)\}$ with $g(E)\to a_0$. If $a_0=0$, both directional
+expressions are zero, so there is no jump. If $a_0=a_\star$, then $C_{a_0}=C$ and
+$\Gamma_0(0+)=\max_s\min\{C(s),sa_\star D_0\}=C_{\rm pk}$ (the maximum is attained at $s_\ast$),
+and similarly for $\Gamma_1$, so the limit equals the value. If $0<a_0<a_\star$, then at $s_\ast$,
+\begin{equation}
+ C_{a_0}(s_\ast)<\min\{C(s_\ast),s_\ast a_0D_0\},
+\end{equation}
+because $C_{a_0}(s_\ast)<C(s_\ast)$ and strict concavity of $C_{a_0}$ gives
+$C_{a_0}(s_\ast)<s_\ast C_{a_0}'(0)=s_\ast a_0D_0$. Hence the right limit strictly exceeds
+$C_{a_0}(s_\ast)$, and the jump is strict. This proves the criterion.
+
+\paragraph{Low energy when $a_0=0$.}
+Let $a_0=0<a_\star$. Then $F$ annihilates $\ker H$: if $\bra gF\ket g>0$ for a ground state
+$\ket g$, then $g(0)>0$. On the positive-energy subspace define
+$\kappa=\|H^{-1/2}FH^{-1/2}\|$. The inequality $F\le\kappa H$ gives $g(E)\le\kappa E$. For the
+reverse inequality, let $\psi$ be a normalized eigenvector of $H^{-1/2}FH^{-1/2}$ with eigenvalue
+$\kappa$ and let $\ket g$ be a ground state. The normalized vector
+$\phi_s=\sqrt{1-s}\ket g+\sqrt s\psi$ has energy $s\bra\psi H\ket\psi$ and
+$\bra\phi_sF\ket\phi_s=s\kappa\bra\psi H\ket\psi=\kappa\,\mathcal E(\phi_s)$. Choosing
+$s=E/\bra\psi H\ket\psi$ for $E\le\bra\psi H\ket\psi$ gives $g(E)=\kappa E$ exactly. Hence
+$g(E)=\kappa E$ for all sufficiently small $E$, and the $O(E^2)$ in \eqref{eq:low-energy} is a
+fortiori valid. The variational expression at small $E$ then has its crossing near $s=1$: write
+$s=1-u$. Then $C(1-u)=a_\star D_1u+O(u^2)$ and $s g(E)D_0=(1-u)g(E)D_0$. The crossing
+$C(s)=s g(E)D_0$ gives $u=g(E)D_0/(a_\star D_1)+O(g(E)^2)$, so $\Gamma_0=g(E)D_0+O(g(E)^2)$.
+The mirror gives $\Gamma_1=g(E)D_1+O(g(E)^2)$, and the minimum is
+$g(E)\min_iD_i+O(g(E)^2)=\kappa E\min_iD_i+O(E^2)$.
+
+\paragraph{Strict improvement over independent probes.}
+For $0<g(E)<a_\star$, at $s=s_\ast$,
+\begin{equation}
+ C_{g(E)}(s_\ast)<\min\{C(s_\ast),s_\ast g(E)D_0\}\le\Gamma_0,
+\end{equation}
+and the same with $(1-s_\ast)$ gives $C_{g(E)}(s_\ast)<\Gamma_1$. The left inequality uses
+$C_{g(E)}(s_\ast)<C(s_\ast)$ and the strict concavity of $C_{g(E)}$. The independent-probe
+benchmark with per-use mean at most $E$ is $C_{g(E)}(s_\ast)$ for a fixed energy; for schedules it
+is the upper concave envelope treated in Appendix~\ref{app:schedule}, which is no larger than
+$C_{g(E)}(s_\ast)$ at the endpoint and is strictly below the adaptive exponent by the same
+argument. Hence the adaptive exponent is strictly larger.
+
+\paragraph{Logarithmic crossover.}
+The lower bound on the horizon follows from \eqref{eq:crossover-recursion} in the main text: for
+$M\le b_0\log(1/E)$ with $b_0<1/r(0)$, the ratio of the optimal error to the vacuum error tends to
+one, so no target $R>r(0)$ can be reached. For the upper bound, take $e_b=0$, choose
+$v\in(R/\lambda,\min\{g(0),r(B)/\lambda\})$, choose $e_h\le B$ with $r(e_h)>\lambda v$, and set
+$u=\theta^{-1}\log(e_h/E)$. The corridor strategy then has cost at most $E$ and error at most
+$C(e_h/E)^{\lambda/\theta}e^{-\lambda vM}$, which is at most $e^{-RM}$ once
+$M\ge(\lambda v-R)^{-1}[\lambda\theta^{-1}\log(e_h/E)+\log C]$. This is a constant times
+$\log(1/E)$.
+
+\section{Proof of the multi-hypothesis theorem}\label{app:multi}
+
+\subsection{Converse}\label{app:multi-converse}
+
+\begin{proof}[Proof of the converse]
+Let $K\ge2$, let $\pi_i>0$ be the priors, and let $\gamma_{ij}(E)$ be the binary exponent of
+Theorem~\ref{thm:positive} for the pair $(i,j)$.
+
+For any $K$-hypothesis strategy and any pair $i\ne j$, condition on the event $E_{ij}$ that the
+true hypothesis is $i$ or $j$. Given $E_{ij}$, the transcript is distributed as the binary pair
+experiment with priors $\pi_i/(\pi_i+\pi_j)$ and $\pi_j/(\pi_i+\pi_j)$. The conditional error is at
+least the optimal binary error for those priors, which is at least
+\begin{equation}
+ 2\min\Big(\frac{\pi_i}{\pi_i+\pi_j},\frac{\pi_j}{\pi_i+\pi_j}\Big)R_{ij}(M),
+\end{equation}
+where $R_{ij}(M)$ is the optimal equal-prior binary error for the pair. Therefore the
+unconditional $K$-hypothesis error is at least
+\begin{equation}
+ (\pi_i+\pi_j)\,2\min\Big(\frac{\pi_i}{\pi_i+\pi_j},\frac{\pi_j}{\pi_i+\pi_j}\Big)R_{ij}(M)
+ =2\min(\pi_i,\pi_j)R_{ij}(M).
+\end{equation}
+Hence the $K$-hypothesis Bayes error is at least a constant times $R_{ij}(M)$ for every pair, and
+its exponent is at most $\min_{i\ne j}\gamma_{ij}(E)$.
+\end{proof}
+
+\subsection{Auxiliary lemmas}\label{app:multi-lemmas}
+
+Write $C_{ij}(s)=-\log[1-a_\star+a_\star\sum_b\mu_i(b)^{1-s}\mu_j(b)^s]$ for the pair $(i,j)$,
+and $D_{ij}=D(\mu_i\|\mu_j)$.
+
+\begin{lemma}[Simultaneous thresholds]\label{lem:multi-thresholds}
+Fix $R<\min_{i\ne j}\gamma_{ij}(E)$. Then there are $e_b<E$ and, for every ordered pair
+$(i,j)$, speeds $v_{ij}$ such that
+\begin{enumerate}
+\item[(i)] $R<v_{ij}<g(e_b)D_{ij}$;
+\item[(ii)] $\max_{0\le s\le1}\min\{C_{ij}(s),sv_{ij}\}>R$;
+\item[(iii)] $\max_{0\le s\le1}\min\{C_{ij}(s),(1-s)v_{ji}\}>R$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For each pair, $\gamma_{ij}(E)=\min\{\Gamma_0^{ij},\Gamma_1^{ij}\}>R$, where
+$\Gamma_0^{ij}=\max_s\min\{C_{ij}(s),sg(E)D_{ij}\}$ and
+$\Gamma_1^{ij}=\max_s\min\{C_{ij}(s),(1-s)g(E)D_{ij}\}$. The functions
+$g\mapsto\max_s\min\{C_{ij}(s),sgD_{ij}\}$ and
+$g\mapsto\max_s\min\{C_{ij}(s),(1-s)gD_{ij}\}$ are continuous and nondecreasing. Since $g$ is
+continuous on $[0,B]$ and $g(e)\uparrow g(E)$ as $e\uparrow E$, choose $e_b<E$ close enough that
+both directional exponents at $g(e_b)$ exceed $R$ for every pair. There are finitely many pairs,
+so one $e_b$ works for all of them. For the first direction, the function
+$v\mapsto\max_s\min\{C_{ij}(s),sv\}$ is continuous and nondecreasing, and it exceeds $R$ at
+$v=g(e_b)D_{ij}$; choose $v_{ij}\in(R,g(e_b)D_{ij})$ close enough to $g(e_b)D_{ij}$ that (ii)
+holds. For the mirror direction, choose $v_{ji}$ similarly so that (iii) holds. The two choices
+concern different ordered pairs and do not conflict.
+\end{proof}
+
+\begin{lemma}[Third-candidate bound]\label{lem:third}
+Fix a pair $i,j$. Suppose a terminal history has last baseline at time $k$ and selected candidate
+$\ell\notin\{i,j\}$. Then for every $s\in[0,1]$,
+\begin{equation}\label{eq:third}
+ P_i(k)^{1-s}P_j(k)^s
+ \le P_\ell(k)\,e^{h-k[(1-s)v_{\ell i}+sv_{\ell j}]}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The qualification of $\ell$ at time $k$ gives
+\begin{equation}
+ \log\frac{P_\ell(k)}{P_i(k)}\ge v_{\ell i}k-h,\qquad
+ \log\frac{P_\ell(k)}{P_j(k)}\ge v_{\ell j}k-h.
+\end{equation}
+Hence $P_i(k)\le P_\ell(k)e^{h-v_{\ell i}k}$ and $P_j(k)\le P_\ell(k)e^{h-v_{\ell j}k}$.
+Raising the first inequality to $1-s$, the second to $s$, and multiplying gives
+\begin{equation}
+ P_i(k)^{1-s}P_j(k)^s
+ \le P_\ell(k)^{1-s+s}e^{h(1-s)-k(1-s)v_{\ell i}}e^{hs-ksv_{\ell j}}
+ =P_\ell(k)e^{h-k[(1-s)v_{\ell i}+sv_{\ell j}]}.
+\end{equation}
+\end{proof}
+
+\begin{lemma}[Last-baseline decomposition]\label{lem:last-baseline}
+The terminal histories partition into the all-peak histories and, for each $k\in\{0,\ldots,M\}$
+and each candidate $\ell$, the set of histories whose last baseline is at time $k$ and whose
+selected candidate at that time is $\ell$. On the latter set, every action after time $k$ is the
+peak action, and conditional on the prefix the suffix likelihood ratio is a sum of $M-k$ i.i.d.\
+peak log-likelihood ratios.
+\end{lemma}
+
+\begin{proof}
+Every history either contains a baseline action or none. If it contains one, the last baseline
+time is unique, and the tie-breaking rule selects a unique candidate at that time. If a baseline
+action occurred after $k$, then $k$ would not be the last baseline; hence every action after $k$ is
+peak. The peak action is deterministic given that no candidate qualifies, so the suffix
+observations are i.i.d.\ with law $Q_i^{a_\star}$ conditional on the prefix.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:multi}, achievability]
+Fix $R<\min_{i\ne j}\gamma_{ij}(E)$. Use Lemma~\ref{lem:multi-thresholds} to choose $e_b$ and the
+speeds $v_{ij}$. Let $P_i(k)$ be the prefix likelihood, and qualify candidate $i$ at time $k$ if
+\begin{equation}\label{eq:qualify}
+ \log\frac{P_i(k)}{P_j(k)}\ge v_{ij}k-h\qquad\text{for every }j\ne i,
+\end{equation}
+with ties broken in a fixed order. If some candidate qualifies, use the baseline probe $e_b$;
+otherwise use the peak probe $B$. Choose
+\begin{equation}\label{eq:h-multi}
+ h\ge\theta^{-1}\log\frac{(K-1)(B-e_b)}{E-e_b}.
+\end{equation}
+
+\emph{Budget.} Under hypothesis $i$, the peak is used only if the test of $i$ against some $j$
+fails, i.e., $\log(P_i/P_j)<v_{ij}k-h$. For each $j$, the process
+$e^{\theta(\log(P_i/P_j)-v_{ij}k)}$ is a supermartingale under $i$ by the same MGF bound as in
+Appendix~\ref{app:achieve}, because $v_{ij}<g(e_b)D_{ij}\le g(B)D_{ij}$. Hence each failure
+probability is at most $e^{-\theta h}$, and the union bound gives
+\begin{equation}
+ \Pp_i(\text{peak at }k+1)\le(K-1)e^{-\theta h}.
+\end{equation}
+Therefore
+\begin{equation}
+ \E_i[e_{k+1}]\le e_b+(B-e_b)(K-1)e^{-\theta h}\le E
+\end{equation}
+by \eqref{eq:h-multi}. This holds at every round and every $i$; one policy meets all budgets.
+
+\emph{Overlap.} Fix a pair $i,j$. Decompose the terminal histories by
+Lemma~\ref{lem:last-baseline}. On the all-peak set, the pair overlap is at most
+$e^{-MC_{\rm pk}^{ij}+o(M)}$ by the peak Chernoff bound, and $C_{\rm pk}^{ij}>\gamma_{ij}(E)>R$.
+On a history with last baseline $k$ and selected candidate $\ell$, the pair overlap
+$\min\{P_i,P_j\}$ is at most $P_i^{1-s}P_j^s$ for every $s\in[0,1]$.
+
+If $\ell=i$ or $\ell=j$, the qualifying inequality gives, for example for $\ell=i$,
+$P_j(k)\le P_i(k)e^{h-v_{ij}k}$, so
+$P_i(k)^{1-s}P_j(k)^s\le P_i(k)e^{s(h-v_{ij}k)}$. The suffix contributes
+$e^{-(M-k)C_{ij}(s)}$ by Lemma~\ref{lem:last-baseline}. Choose $s$ so that both $C_{ij}(s)>R$
+and $sv_{ij}>R$; Lemma~\ref{lem:multi-thresholds}(ii) ensures such an $s$ exists. Summing over
+prefixes with $\sum P_i\le1$, the contribution is at most
+$\exp\{h-M\min\{C_{ij}(s),sv_{ij}\}+o(M)\}$, which is $e^{-RM+O(1)}$.
+
+If $\ell\notin\{i,j\}$, Lemma~\ref{lem:third} gives \eqref{eq:third}. The suffix contributes
+$e^{-(M-k)C_{ij}(s)}$. Choose $s=s_\ast^{ij}$, the maximizer of $C_{ij}$. Then
+$C_{ij}(s)=C_{\rm pk}^{ij}>\gamma_{ij}(E)>R$, and both speeds $v_{\ell i},v_{\ell j}$ exceed $R$,
+so the convex combination $(1-s)v_{\ell i}+sv_{\ell j}$ exceeds $R$. Summing over prefixes with
+$\sum P_\ell\le1$, the contribution is at most
+$\exp\{h-M\min\{C_{\rm pk}^{ij},(1-s)v_{\ell i}+sv_{\ell j}\}+o(M)\}$, which is $e^{-RM+O(1)}$.
+
+There are at most $K$ candidates and $M+1$ last-baseline times, so the sum over the decomposition
+gives a factor $(M+1)K$, which is subexponential. Hence the pair overlap is at most a constant
+(depending on $K,h$) times $e^{-RM}$. The terminal optimal test has loss at most the sum of the
+pairwise overlaps, so the $K$-hypothesis Bayes error is at most a constant times $e^{-RM}$.
+Taking $R$ up to the minimum proves the lower bound on the exponent; the converse gives the upper
+bound, so the limit exists and equals \eqref{eq:multi}.
+\end{proof}
+
+\subsection{Zero budget and identical laws}\label{app:multi-zero}
+
+At $E=0$ the same overlap argument with the ground-budget
+experiment gives the minimum pairwise Chernoff exponent, and the right limit is the minimum of the
+finite set of pair right limits. In the jump regime each pair has a strict increase, so the
+smallest of the finitely many positive increases is positive; outside the regime all pair
+exponents are continuous at zero. If two hypotheses have identical mark laws, their pair exponent
+is zero, and with both priors positive no test can separate them, so the $K$-hypothesis exponent
+is zero.
+
+\section{Proof of the finite linear program}\label{app:lp}
+
+\subsection{Lower bound}\label{app:lp-lower}
+
+\begin{proof}[Theorem~\ref{thm:average}, lower bound]
+Fix a strategy satisfying the averaged cap. Let $x_{k,s}$ be the null probability of $s$
+opportunities after $k$ uses and $y_{k,s}$ the null probability of that state and an opportunity
+on the next use. The transition equation \eqref{eq:transition} is the law of the counter. The
+inequalities $g(0)x_{k,s}\le y_{k,s}\le x_{k,s}$ hold because the opportunity probability at
+energy $e$ is at least $g(0)$ and at most one. The common-substate argument of
+Theorem~\ref{thm:strong} gives that the common trace is
+$\sum_sx_{M,s}(1-p)^s$, and any test has risk at least half of it. For the budget, conditional on
+the state $(k,s)$ the opportunity probability is $a=y_{k,s}/x_{k,s}$ when $x_{k,s}>0$. By the
+definition of $h$, an action producing opportunity probability $a$ has mean energy at least
+$h(a)$. Jensen's inequality for the convex function $h$ gives
+\begin{equation}
+ \sum_sx_{k,s}h(y_{k,s}/x_{k,s})\le\sum_sx_{k,s}\E[e_k\mid(k,s)]=\E[e_k]\le E.
+\end{equation}
+The case $x_{k,s}=0$ contributes zero by the perspective convention. Thus every strategy gives a
+feasible point with objective at most twice its risk, so the LP minimum is at most twice the
+optimal risk.
+\end{proof}
+
+\subsection{Construction}\label{app:lp-upper}
+
+\begin{proof}[Theorem~\ref{thm:average}, upper bound]
+Let $(x,y)$ be feasible for \eqref{eq:opt}--\eqref{eq:budget}. Construct a strategy inductively.
+At state $(k,s)$ with $x_{k,s}>0$, use the probe of mean $e_{k,s}=h(y_{k,s}/x_{k,s})$. Since $g$ is
+strictly increasing and $g(h(a))=a$ for $a\in[g(0),1)$, the probe produces an opportunity with
+probability $a=y_{k,s}/x_{k,s}$; on an opportunity it reads the restoration bit exactly, and on a
+missed restoration the strategy stops. The transition probabilities under the null are exactly
+$x_{k+1,s}=x_{k,s}-y_{k,s}+y_{k,s-1}$, so the null count law matches $x$. If $x_{k,s}=0$ the
+state is unreachable and the action is irrelevant. The null expected energy at round $k$ is
+$\sum_sx_{k,s}h(y_{k,s}/x_{k,s})\le E$.
+
+Under the alternative, the weight of a no-miss history with $s$ opportunities is $(1-p)^s$ times
+its null weight, because each opportunity is restored with probability $1-p$ and the mark
+realization is otherwise identical. Hence the expected energy under the alternative at round $k$
+is
+\begin{equation}
+ \sum_s(1-p)^sx_{k,s}h(y_{k,s}/x_{k,s})\le\sum_sx_{k,s}h(y_{k,s}/x_{k,s})\le E.
+\end{equation}
+The missed-detection probability is exactly $\sum_sx_{M,s}(1-p)^s$, and the false-alarm
+probability is zero because a miss is detected with certainty on every opportunity. Thus the risk
+is half the objective. This attains the LP value.
+\end{proof}
+
+\subsection{Perspective representation and finite LP equivalence}\label{app:lp-finite}
+
+We first record the algebraic representation of the perspective of $h$, then prove that the
+finite LP is an exact reformulation of \eqref{eq:opt}--\eqref{eq:budget}, not a relaxation.
+
+\begin{lemma}[Perspective representation]\label{lem:perspective}
+Fix $N\ge0$ and $x,y,z\ge0$ with $g(0)x\le y\le g(N)x$. If $0<x$ and $z/x\le N$, then the
+inequalities
+\begin{equation}\label{eq:affine}
+ z\ge n x+\frac{y-g(n)x}{g(n+1)-g(n)}\qquad(n=0,\ldots,N-1)
+\end{equation}
+are equivalent to
+\begin{equation}\label{eq:perspective}
+ z\ge x\,h(y/x).
+\end{equation}
+If $x=0$, then $y=0$, and \eqref{eq:affine} reads $z\ge0$, which is \eqref{eq:perspective} with the
+convention $0\cdot h(0/0)=0$.
+\end{lemma}
+
+\begin{proof}
+Divide \eqref{eq:affine} by $x>0$ and put $a=y/x$, $u=z/x$. Then
+\begin{equation}
+ u\ge n+\frac{a-g(n)}{g(n+1)-g(n)}=:L_n(a).
+\end{equation}
+The function $g$ is concave and piecewise linear with breakpoints $g(n)$ and slopes
+$\Delta_n=g(n+1)-g(n)>0$. Its inverse $h$ on $[g(0),1)$ is convex and piecewise linear, and the
+lines $L_n(a)$ are exactly the affine pieces of $h$: $h(a)=\max_{0\le n\le N-1}L_n(a)$ for
+$a\in[g(0),g(N)]$. Hence the inequalities $u\ge L_n(a)$ for all $n$ are equivalent to
+$u\ge h(a)$, which is \eqref{eq:perspective}. At $a=g(N)$ the last piece is used; if $N=0$, then
+$y=g(0)x$ and $z/x\le0$, so $z=0=xh(a)$. For $x=0$, $y=0$ because $0\le y\le x$, and
+\eqref{eq:affine} is $z\ge0$, which is the perspective convention.
+\end{proof}
+
+\begin{lemma}[Mass lower bound]\label{lem:nu}
+Let $\nu_0=1$ and $\nu_{k+1}=\nu_k\min\{g(0),1-g(E/\nu_k)\}$. For every feasible point of the
+original problem \eqref{eq:opt}--\eqref{eq:budget} and every feasible point of the finite LP
+\eqref{eq:lp-finite} below, $x_{k,s}\ge\nu_k>0$ for all $0\le s\le k$.
+\end{lemma}
+
+\begin{proof}
+For the original problem, the proof is the induction given in the main text: if $x_{k,s}\ge\nu_k$,
+then \eqref{eq:budget} gives $h(y_{k,s}/x_{k,s})\le E/x_{k,s}\le E/\nu_k$, so
+$y_{k,s}/x_{k,s}\le g(E/\nu_k)$; together with $y_{k,s}\ge g(0)x_{k,s}$ and the transition
+\eqref{eq:transition}, this gives $x_{k+1,s}\ge\nu_{k+1}$.
+
+For the finite LP, we prove the same bound by induction using the perspective lemma. For $k=0$,
+$x_{0,0}=1=\nu_0$. Suppose $x_{k,s}\ge\nu_k$. Since $z_{k,s}\le\sum_sz_{k,s}\le E$, we have
+$z_{k,s}/x_{k,s}\le E/\nu_k\le N_k$. Lemma~\ref{lem:perspective} then gives
+$z_{k,s}\ge x_{k,s}h(y_{k,s}/x_{k,s})$, hence
+$h(y_{k,s}/x_{k,s})\le z_{k,s}/x_{k,s}\le E/\nu_k$. Therefore
+$y_{k,s}/x_{k,s}\le g(E/\nu_k)$, and the transition and $y_{k,s}\ge g(0)x_{k,s}$ give
+$x_{k+1,s}\ge\nu_{k+1}$ exactly as above. The factors are positive because $g(0)>0$ and
+$g(E/\nu_k)<1$ for finite $E/\nu_k$; hence $\nu_k>0$ for every finite $k$.
+\end{proof}
+
+\begin{lemma}[Finite LP equivalence]\label{lem:lp-equivalence}
+Let $N_k=\lceil E/\nu_k\rceil$ and consider the finite LP
+\begin{equation}\label{eq:lp-finite}
+ \min\ \sum_{s=0}^M x_{M,s}(1-p)^s
+\end{equation}
+over $x_{k,s},y_{k,s},z_{k,s}\ge0$ with $x_{0,0}=1$,
+\begin{align}
+ &g(0)x_{k,s}\le y_{k,s}\le x_{k,s},\qquad y_{k,s}\le g(N_k)x_{k,s},
+ \label{eq:lp-bounds}\\
+ &x_{k+1,s}=x_{k,s}-y_{k,s}+y_{k,s-1},\label{eq:lp-transition}\\
+ &z_{k,s}\ge n x_{k,s}+\frac{y_{k,s}-g(n)x_{k,s}}{g(n+1)-g(n)}
+ \quad(0\le n<N_k),\label{eq:lp-affine}\\
+ &\sum_{s=0}^k z_{k,s}\le E .\label{eq:lp-budget}
+\end{align}
+Then the projection of the feasible set of \eqref{eq:lp-finite} onto $(x,y)$ is exactly the
+feasible set of \eqref{eq:opt}--\eqref{eq:budget}, and the optimal values coincide. In
+particular, the finite LP is not a relaxation.
+\end{lemma}
+
+\begin{proof}
+\emph{Original to finite.} Let $(x,y)$ be feasible for \eqref{eq:opt}--\eqref{eq:budget}. By
+Lemma~\ref{lem:nu}, $x_{k,s}\ge\nu_k$. Hence
+$h(y_{k,s}/x_{k,s})\le E/x_{k,s}\le E/\nu_k\le N_k$, so $y_{k,s}\le g(N_k)x_{k,s}$. Define
+$z_{k,s}=x_{k,s}h(y_{k,s}/x_{k,s})$ when $x_{k,s}>0$, and $z_{k,s}=0$ when $x_{k,s}=0$. The
+affine inequalities follow from Lemma~\ref{lem:perspective} (with $z/x=h(y/x)\le N_k$), and the
+budget \eqref{eq:lp-budget} is \eqref{eq:budget}. The objective is unchanged.
+
+\emph{Finite to original.} Let $(x,y,z)$ be feasible for \eqref{eq:lp-finite}. By
+Lemma~\ref{lem:nu}, $x_{k,s}\ge\nu_k$ and $z_{k,s}\le E$, hence
+$z_{k,s}/x_{k,s}\le E/\nu_k\le N_k$. Lemma~\ref{lem:perspective} gives
+$h(y_{k,s}/x_{k,s})\le z_{k,s}/x_{k,s}$, and therefore
+\begin{equation}
+ \sum_s x_{k,s}h(y_{k,s}/x_{k,s})\le\sum_s z_{k,s}\le E .
+\end{equation}
+Thus $(x,y)$ satisfies \eqref{eq:budget}. The transition and the bounds on $y$ are already in
+\eqref{eq:lp-finite}. Hence $(x,y)$ is feasible for \eqref{eq:opt}--\eqref{eq:budget}. The
+objective is the same.
+
+\emph{Attainment.} The finite LP has bounded variables ($0\le x,y\le1$, $0\le z\le E$), closed
+linear constraints, and a nonempty feasible set (the all-vacuum strategy gives
+$x_{k,s}=\binom{k}{s}g(0)^s(1-g(0))^{k-s}$, $y=g(0)x$, $z=0$). A linear objective on a compact
+nonempty polytope attains its minimum. The projection equivalence carries the minimizer to a
+minimizer of the original problem, so the optimal values coincide.
+\end{proof}
+
+\begin{remark}
+If $E=0$, then $\nu_k>0$, $N_k=0$, and \eqref{eq:lp-affine} is empty. The constraints
+$g(0)x\le y\le x$ and $y\le g(0)x$ force $y=g(0)x$, while $z/x\le N_k=0$ forces $z=0$; the
+perspective value is $xh(g(0))=0$. The equivalence and the attainment proof are unchanged.
+\end{remark}
+
+\section{Proof of the averaged-budget exponent}\label{app:exponent-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:exponent}]
+\emph{Converse.} Let $S_M$ be the number of opportunities through use $M$. The common-substate
+trace is $\E_0e^{-\lambda S_M}$. Under the averaged cap, $\E_0S_M\le Mg(E)$ by Jensen, so
+$\E_0e^{-\lambda S_M}\ge e^{-\lambda Mg(E)}$ by convexity of $e^{-\lambda x}$. With a finite cap
+$B$, the conditional opportunity probability at every round is at most $g(B)$; the tower bound
+gives $\E_0e^{-\lambda S_M}\ge[1-pg(B)]^M=e^{-Mr(B)}$. In the uncapped case $S_M\le M$ gives
+$e^{-\lambda M}$. Any test has twice-risk at least the common trace, so the exponent is at most
+the minimum of the two bounds.
+
+\emph{Achievability.} Choose $0<v<\min\{g(E),r(B)/\lambda\}$. Choose $e_b<E$ with $g(e_b)>v$ and
+$e_h\in[e_b,B]$ with $\rho=e^{\lambda v}[1-pg(e_h)]<1$; such $e_h$ exists because
+$e^{\lambda v}<e^{r(B)}=1/[1-pg(B)]$. Let $\theta>0$ satisfy
+$e^{\theta v}[1-g(e_b)+g(e_b)e^{-\theta}]\le1$; the derivative at zero is $v-g(e_b)<0$. Define
+$G_k=vk-S_k$ and use the high probe $e_h$ while $G_k>u$, the baseline $e_b$ otherwise, with $u$ to
+be chosen. After a detected miss, stop or use vacuum.
+
+Under hypothesis $0$, for either probe with opportunity probability $a\in\{g(e_b),g(e_h)\}$,
+\begin{equation}
+ \E_0[e^{\theta(G_{k+1}-G_k)}\mid\text{past}]
+ =e^{\theta v}[1-a+ae^{-\theta}]\le e^{\theta v}[1-g(e_b)+g(e_b)e^{-\theta}]\le1,
+\end{equation}
+because $a\ge g(e_b)$ and the function $a\mapsto1-a+ae^{-\theta}$ is decreasing. Hence
+$\E_0e^{\theta G_k}\le1$ for every $k$. The probability of using the high probe at round $k+1$ is
+at most $\Pp_0(G_k>u)\le e^{-\theta u}$. Thus the null cost per round is at most
+$e_b+(e_h-e_b)e^{-\theta u}$; choose $u\ge0$ to make this at most $E$. Under the alternative, a
+no-miss history with $s$ opportunities has weight $(1-p)^s$ times its null weight, so the
+probability of using the high probe is
+$\E_0[\mathbf 1_{\{G_k>u\}}(1-p)^{S_k}]\le\Pp_0(G_k>u)$, and the expected cost under the
+alternative is also at most $E$.
+
+For the error, on high-probe histories
+\begin{equation}
+ \E_0[e^{\lambda G_{k+1}}\mid G_k]
+ =e^{\lambda G_k}e^{\lambda v}[1-pg(e_h)]=\rho e^{\lambda G_k},
+\end{equation}
+while on the other histories $G_{k+1}\le u+v$. Therefore
+\begin{equation}
+ \E_0e^{\lambda G_M}\le1+\frac{e^{\lambda(u+v)}}{1-\rho}.
+\end{equation}
+The missed-detection probability is $\E_0[(1-p)^{S_M}]
+=e^{-\lambda vM}\E_0e^{\lambda G_M}$, so its exponent is at least $\lambda v$. Let
+$v\uparrow\min\{g(E),r(B)/\lambda\}$ to obtain the lower bound $\min\{\lambda g(E),r(B)\}$.
+
+At $E=0$ the signal is vacuum and the exact i.i.d.\ law gives $r(0)$. For $B\ge1$, $g(B)>g(0)$, so
+$r(B)>r(0)$; and $r(0)<\lambda g(0)$ by strict convexity of $-\log(1-x)$. Hence the right limit
+$\min\{\lambda g(0),r(B)\}$ strictly exceeds $r(0)$.
+
+\emph{Logarithmic crossover.} Let $b=1-pg(0)$, $\delta=g(E)-g(0)=q(1-q)E$ for $E\le1$, and
+$F_k=\E_0(1-p)^{S_k}$. The conditional opportunity probability $a_k$ satisfies $a_k\ge g(0)$ and
+$\E_0a_k\le g(E)$, so $\E_0(a_k-g(0))\le\delta$. Then
+\begin{equation}
+ F_{k+1}=bF_k-p\E_0[(1-p)^{S_k}(a_k-g(0))],
+\end{equation}
+and iterating,
+\begin{equation}
+ 0\le b^M-F_M\le\frac{\delta}{g(0)}.
+\end{equation}
+Since the optimal error is at most the vacuum error $b^M/2$ and at least $F_M/2$ (the common trace
+of the optimal strategy), $0\le b^M-2R_M^*(E,B)\le\delta/g(0)$. If
+$M\le b_0\log(1/E)$ with $b_0<1/r(0)$, then $b^M\gg\delta$, so the ratio of the optimal error to
+the vacuum error tends to one; the target $R>r(0)$ cannot be reached. Conversely, the corridor
+construction with $e_b=0$, $v\in(R/\lambda,\min\{g(0),r(B)/\lambda\})$, $e_h$ with
+$r(e_h)>\lambda v$, and $u=\theta^{-1}\log(e_h/E)$ has error at most
+$C(e_h/E)^{\lambda/\theta}e^{-\lambda vM}$, which is at most $e^{-RM}$ for $M$ of order
+$\log(1/E)$.
+\end{proof}
+
+\section{Compactness lemma}\label{app:compact}
+
+\begin{proposition}\label{prop:compact}
+Fix a bounded operator $A$ and $E<\infty$. Suppose unit pairs $(\psi_j,\phi_j)$ of energy at most
+$E$ in each component have amplitudes $|\bra{\phi_j}A^k\ket{\psi_j}|\le\epsilon_j$ for all
+$0\le k\le m_j$, where $\epsilon_j\to0$ and $m_j\to\infty$. Then some unit pair of the same budget
+has every amplitude zero. If no such exact pair exists at budget $E$, there are a finite horizon
+and a strictly positive uniform lower bound on the largest amplitude through that horizon.
+\end{proposition}
+
+\begin{proof}
+On the energy-bounded unit sphere, $\|(I-P_L)\psi\|^2\le E/L$. Finite-dimensional balls have
+finite nets, so the energy-bounded sphere is totally bounded. The energy form is the supremum of
+its continuous finite partial sums and is lower semicontinuous for norm convergence. The sphere
+with this bound is therefore norm compact. A subsequence of the pairs converges in norm to unit
+vectors of the same budget. For any fixed $k$, continuity gives the limiting zero amplitude. For
+the second claim, the sets on which the $k$th coefficient is nonzero cover the compact pair space.
+A finite subcover gives a finite horizon, and the maximum of the corresponding continuous absolute
+values has positive minimum.
+\end{proof}
+
+\section{Total-budget comparison for a linear opportunity curve}\label{app:total-budget}
+
+Let $B=1$ and $g(e)=\eta e$ with $0<\eta\le1$. Keep the distinct common-support mark laws and the
+same fixed horizon $M$, and impose $\sum_{t=1}^M\E_i e_t\le ME$ under each hypothesis. The
+reduction in Theorem~\ref{thm:reduction} applies because it preserves the expected costs at each
+call before they are summed. Write $d_i=\eta D_i$ and $C_{\rm pk}=\max_sC_\eta(s)$.
+
+For the converse, the full transcript has relative entropy at most $ME d_i$ in direction $i$, by
+the chain rule and the total budget. Let $S_i$ be its log-likelihood ratio in favor of $i$. Then
+$\E_ie^{-S_i}=1$ and $\E_i(S_i)_-\le1$. For $\delta>0$,
+\begin{equation}
+ \Pp_i\{S_i\le M(Ed_i+\delta)\}
+ \ge1-\frac{ME d_i+1}{M(Ed_i+\delta)}.
+\end{equation}
+On this event the contribution to twice the optimal Bayes error is at least its probability times
+$\exp[-M(Ed_i+\delta)]$. The probability is bounded below by a positive constant for all
+sufficiently large $M$. Sending $\delta$ to zero gives the upper exponent bound $Ed_i$ for both
+directions. The independent peak experiment dominates every policy by thinning and gives the
+additional upper bound $C_{\rm pk}$.
+
+For attainment with $E>0$, choose $0<u<E\min_i d_i$. Start with peak probes. Let $L_t$ be the log
+likelihood of hypothesis $1$ relative to hypothesis $0$ on the peak samples. Set $T$ to the first
+exit from $(-uM,uM)$, capped at $M$. At an exit choose the hypothesis favored by $L_T$ and fill the
+remaining calls with ground probes, which give only erasures. If no exit occurs through $M$, use
+the equal-prior likelihood test. Under $i$, the log likelihood in its own favor has mean increment
+$d_i$ at a peak call. If $J=\max_b|\log[\mu_1(b)/\mu_0(b)]|$, its value at $T$ is at most $uM+J$.
+The event $T\ge t$ is determined before sample $t$. Summing the signed increments up to $T$
+therefore gives $d_i\E_iT\le uM+J$. This proves $\E_iT\le ME$ for both hypotheses at all
+sufficiently large $M$.
+
+At a wrong exit, the stopped likelihood ratio in favor of the chosen hypothesis is at least
+$\exp(uM)$. Summing the change-of-measure bound over the disjoint first-exit prefixes bounds each
+hypothesis's wrong-exit probability by $\exp(-uM)$. The unresolved paths can be treated as a
+subset of the full $M$-sample peak experiment. Their Bayes overlap is at most the full peak
+overlap, bounded by $\exp(-MC_{\rm pk})$ via the Chernoff inequality. The exponent of the stopped
+policy is consequently at least $\min(u,C_{\rm pk})$. Taking $u$ up to $E\min_i d_i$ proves
+equality with the converse. At $E=0$ both laws always give erasures.
+
+The gap in the example also follows without comparing approximate crossing values. There
+$0<Ed_0<\min(Ed_1,C_{\rm pk})$, so the total-budget exponent is $Ed_0$. In the roundwise formula
+the directional objective $\min\{C(s),sEd_0\}$ is strictly less than $Ed_0$ at every $s$: for
+$s<1$ use $sEd_0<Ed_0$, and at $s=1$ use $C(1)=0$. Its maximum is therefore strictly smaller.
+
+\section{Benchmark with schedules chosen before the first call}\label{app:schedule}
+
+A \emph{preselected schedule} is a random seed $S$, independent of the hypothesis, together with
+functions $e_1(S),\ldots,e_M(S)\in[0,B]$. The seed is known to the decision rule, but no action
+depends on the observations. The per-round budget under either hypothesis is
+\begin{equation}\label{eq:schedule-budget}
+ \E_S e_t(S)\le E\qquad(1\le t\le M),
+\end{equation}
+because $S$ is independent of the hypothesis. Let
+\begin{equation}\label{eq:f}
+ f(e)=C_{g(e)}(s_\ast),\qquad
+ \widehat f(E)=\sup\Big\{\sum_{j=1}^r\lambda_jf(e_j):\ r<\infty,\ \lambda_j\ge0,\
+ \sum_j\lambda_j=1,\ \sum_j\lambda_je_j=E\Big\}.
+\end{equation}
+The function $\widehat f$ is the upper concave envelope of $f$ at $E$.
+
+\subsection{Fixed-sequence converse}\label{app:schedule-converse}
+
+\begin{lemma}[Uniform fixed-sequence lower bound]\label{lem:schedule-fixed}
+For every deterministic sequence $e_1,\ldots,e_M\in[0,B]$, the optimal sum error for that
+sequence satisfies
+\begin{equation}\label{eq:schedule-lower}
+ R_M(e_1,\ldots,e_M)\ge\exp\Big(-\sum_{t=1}^Mf(e_t)-o(M)\Big),
+\end{equation}
+where the $o(M)$ is uniform over all sequences and all $M$.
+\end{lemma}
+
+\begin{proof}
+Let $a_t=g(e_t)$ and let $X_t$ be the log-likelihood increment of the $t$-th observation under
+hypothesis $0$ relative to hypothesis $1$. On an opportunity, $X_t=\log(\mu_1(b)/\mu_0(b))$; on an
+erasure, $X_t=0$. Using the frontier probe at energy $e_t$ maximizes the opportunity probability
+and hence minimizes the error, so it suffices to lower-bound this best case. For $s\in[0,1]$,
+\begin{equation}
+ \E_0[e^{sX_t}]=1-a_t+a_tR(s)=e^{-C_{a_t}(s)},\qquad
+ C_{a_t}(s_\ast)=f(e_t).
+\end{equation}
+Let $Q_\ast$ be the product tilted law with one-step density $e^{s_\ast X_t+C_{a_t}(s_\ast)}$.
+Under $Q_\ast$, the $X_t$ are independent with
+\begin{equation}
+ \E_\ast X_t=-C_{a_t}'(s_\ast)=0,\qquad
+ \sigma_t^2:=\E_\ast X_t^2=-C_{a_t}''(s_\ast),
+\end{equation}
+because $s_\ast$ maximizes $C_a$ for every $a>0$. Put $V=\sum_t\sigma_t^2$. The variables are
+bounded by $M_0=\max_b|\log(\mu_1(b)/\mu_0(b))|$.
+
+We use a dichotomy. First note that there are constants $0<c_1\le c_2<\infty$, depending only on
+$\mu_0,\mu_1$, such that for every $a\in[0,a_\star]$
+\begin{equation}\label{eq:f-sigma}
+ f(a):=C_a(s_\ast)\le c_2\sigma^2(a),\qquad
+ \sigma^2(a):=-C_a''(s_\ast)\le c_2 a .
+\end{equation}
+Indeed, as $a\downarrow0$, $C_a(s)=a(1-R(s))+O(a^2)$ and
+$C_a''(s)=a(-R''(s))+O(a^2)$; the function $R$ is strictly convex, so its unique minimizer
+$s_\ast$ satisfies $R''(s_\ast)>0$. Hence
+$\sigma^2(a)=-C_a''(s_\ast)=aR''(s_\ast)+O(a^2)>0$ and
+$f(a)=C_a(s_\ast)=a(1-R(s_\ast))+O(a^2)$, so
+$f(a)$ and $\sigma^2(a)$ are comparable to $a$ near $0$; on the compact interval
+$[\delta,a_\star]$ both are continuous and $\sigma^2$ is positive, so the inequalities hold with
+constants depending only on the two laws and $\delta$.
+
+If $V<M^{4/3}$, then \eqref{eq:f-sigma} gives
+\begin{equation}
+ \sum_tf(e_t)=\sum_tf(a_t)\le c_2V<o(M),
+\end{equation}
+so the trivial bound $R_M\ge e^{-\sum_tf(e_t)-o(M)}$ holds.
+
+If $V\ge M^{4/3}$, the Berry--Esseen theorem for independent bounded variables gives
+\begin{equation}
+ \sup_{x\in\mathbb R}\Big|\Pp_\ast\Big\{\frac{L_M}{\sqrt V}\le x\Big\}-\Phi(x)\Big|
+ \le\frac{C_{\rm BE}\sum_t\E_\ast|X_t|^3}{V^{3/2}}
+ \le\frac{C_{\rm BE}M_0^3M}{V^{3/2}}
+ \le\frac{C_{\rm BE}M_0^3}{M}.
+\end{equation}
+Hence, for $\Delta_M=\sqrt V\log M$,
+\begin{equation}
+ \Pp_\ast\{L_M\in[0,\Delta_M]\}\ge\frac13
+\end{equation}
+for all sufficiently large $M$, uniformly in the sequence. On this event,
+$\min\{1,e^{L_M}\}=1$ and $e^{-s_\ast L_M}\ge e^{-s_\ast\Delta_M}$. The change of measure gives
+\begin{align}
+ R_M&\ge\E_0[\min\{1,e^{L_M}\}]
+ =e^{-\sum_tf(e_t)}\E_\ast\big[e^{-s_\ast L_M}\min\{1,e^{L_M}\}\big] \notag\\
+ &\ge\frac13\exp\Big(-\sum_tf(e_t)-s_\ast\Delta_M\Big).
+\end{align}
+Since $V\le M\max_t\sigma_t^2\le c_2a_\star M$, we have
+$\Delta_M\le\sqrt{c_2a_\star M}\log M=o(M)$, uniformly in the sequence. This proves
+\eqref{eq:schedule-lower}.
+\end{proof}
+
+\subsection{The envelope and its strict advantage}\label{app:schedule-envelope}
+
+\begin{lemma}[Envelope bounds]\label{lem:schedule-envelope}
+The supremum in \eqref{eq:f} is attained by a mixture of at most two energies. The function
+$\widehat f$ is concave and nondecreasing, and
+\begin{equation}\label{eq:schedule-envelope}
+ \widehat f(E)\le\min\{\Gamma_0(E),\Gamma_1(E)\}.
+\end{equation}
+If $0<g(E)<a_\star$, the inequality is strict.
+\end{lemma}
+
+\begin{proof}
+The set $\{(e,y):0\le e\le B,\ 0\le y\le f(e)\}$ is compact; its convex hull is compact, and the
+upper boundary at $e=E$ is the value of the supremum in \eqref{eq:f}. A linear objective over a
+compact convex set in $\mathbb R^2$ attains its maximum at an extreme point, which has at most two
+nonzero weights (Carathéodory). This also shows that $\widehat f$ is concave; it is nondecreasing
+because $f$ is nondecreasing and the energy constraint is relaxed when $E$ increases.
+
+For the bound, use $C_a(s_\ast)\le C_{a_\star}(s_\ast)=C_{\rm pk}$ and, by strict concavity of
+$C_a$ and $C_a(0)=0$,
+\begin{equation}
+ C_a(s_\ast)\le s_\ast C_a'(0)=s_\ast aD_0,\qquad
+ C_a(s_\ast)\le(1-s_\ast)aD_1 .
+\end{equation}
+Thus $f(e)\le\min\{C_{\rm pk},s_\ast g(e)D_0,(1-s_\ast)g(e)D_1\}$. For a mixture with
+$\sum_j\lambda_je_j=E$, concavity of $g$ gives
+$\sum_j\lambda_jg(e_j)\le g(E)$, so
+\begin{equation}
+ \sum_j\lambda_jf(e_j)\le\min\{C_{\rm pk},s_\ast g(E)D_0,(1-s_\ast)g(E)D_1\}.
+\end{equation}
+The right side is at most $\Gamma_0$ (evaluate $\Gamma_0$ at $s_\ast$) and at most $\Gamma_1$
+(evaluate at $s_\ast$ with $1-s_\ast$). This proves \eqref{eq:schedule-envelope}.
+
+If $0<g(E)<a_\star$, then for every $e$ with $g(e)>0$ the inequalities
+$C_{g(e)}(s_\ast)<C_{\rm pk}$ and $C_{g(e)}(s_\ast)<s_\ast g(e)D_0$ and
+$C_{g(e)}(s_\ast)<(1-s_\ast)g(e)D_1$ are strict. A mixture with average $E>0$ has at least one
+positive-energy component, so the mixture value is strictly below the right side of
+\eqref{eq:schedule-envelope}; hence $\widehat f(E)<\min\{\Gamma_0,\Gamma_1\}$.
+\end{proof}
+
+\subsection{The schedule benchmark and the strict adaptive advantage}\label{app:schedule-theorem}
+
+\begin{theorem}[Preselected-schedule benchmark]\label{thm:schedule}
+The best exponent achievable by a preselected schedule satisfying \eqref{eq:schedule-budget} is
+$\widehat f(E)$. Consequently, for $E>0$ with $0<g(E)<a_\star$, the adaptive exponent
+$\min\{\Gamma_0,\Gamma_1\}$ is strictly larger than the best preselected-schedule exponent.
+\end{theorem}
+
+\begin{proof}
+\emph{Converse.} Fix a random schedule. Conditional on a seed $s$, Lemma~\ref{lem:schedule-fixed}
+gives $R_M(s)\ge\exp(-\sum_tf(e_t(s))-o(M))$, uniformly in $s$. The average error satisfies
+\begin{align}
+ R_M&=\sum_sp_sR_M(s)
+ \ge\sum_sp_s\exp\Big(-\sum_tf(e_t(s))-o(M)\Big) \notag\\
+ &\ge\exp\Big(-\sum_sp_s\sum_tf(e_t(s))-o(M)\Big)
+ =\exp\Big(-M\sum_sp_sf_{\rm seq}(s)-o(M)\Big),
+\end{align}
+where $f_{\rm seq}(s)=M^{-1}\sum_tf(e_t(s))$ and the second inequality is Jensen for the convex
+exponential. Since $f_{\rm seq}(s)\le\widehat f(\bar e(s))$ with
+$\bar e(s)=M^{-1}\sum_te_t(s)$, and $\widehat f$ is concave and nondecreasing,
+\begin{equation}
+ \sum_sp_s\widehat f(\bar e(s))\le\widehat f\Big(\sum_sp_s\bar e(s)\Big)\le\widehat f(E),
+\end{equation}
+because $\sum_sp_s\bar e(s)=M^{-1}\sum_t\E_S e_t(S)\le E$. Hence
+$R_M\ge\exp(-M\widehat f(E)-o(M))$.
+
+\emph{Attainment.} By Lemma~\ref{lem:schedule-envelope}, choose two energies $e_-,e_+$ and weights
+$\lambda_-,\lambda_+$ with $\lambda_-e_-+\lambda_+e_+=E$ and
+$\lambda_-f(e_-)+\lambda_+f(e_+)=\widehat f(E)$. Build a periodic sequence of length $M$ with
+$\lfloor\lambda_-M\rfloor$ copies of $e_-$ and $\lfloor\lambda_+M\rfloor$ copies of $e_+$, filling
+the remaining rounds with $e_-$ (if $e_-\le E$) or $e_+$ (if $e_+<E$); this only lowers the
+average energy below $E$ and changes the average $f$ by $o(1)$. Draw a uniform random cyclic
+shift $S$ of the sequence. Then $\E_Se_t(S)$ is the time average of the sequence, which is at most
+$E$ for every $t$. For each fixed shift, the Chernoff bound at the common tilt $s_\ast$ gives
+\begin{equation}
+ R_M(S)\le\E_0[e^{s_\ast L_M}]
+ =\exp\Big(-\sum_tC_{g(e_t(S))}(s_\ast)\Big)
+ =\exp\Big(-\sum_tf(e_t(S))\Big)
+ =\exp(-M\widehat f(E)+o(M)).
+\end{equation}
+Averaging over $S$ preserves the bound. This proves attainment.
+
+The strict advantage follows from Lemma~\ref{lem:schedule-envelope}: for
+$0<g(E)<a_\star$, $\widehat f(E)<\min\{\Gamma_0,\Gamma_1\}$.
+\end{proof}
+
+\begin{remark}
+The seed is known to the decision rule, so the converse averages the optimal error for each seed;
+the per-round budget is an average over the seed, which is exactly \eqref{eq:schedule-budget}. The
+random cyclic shift is important: it makes the expected energy at every round, not merely the
+total energy, equal to the time average.
+\end{remark}
+
+
+\bibliographystyle{unsrt}
+\bibliography{References}
+
+\end{document}
