@@ -1,0 +1,5 @@
+Python 3 with NumPy, SciPy and Matplotlib. Run audit-count-compression.py, instrument_rates.py, reproduce.py, positive_background.py --output positive_background_results.csv, and generate_positive_figure.py from the archive directory. The CSV files contain theoretical outputs, not experimental data.
+
+Version 1.1.0: Run python budget_comparison.py to reproduce both budget exponents in Section 2.
+
+Version 2.0.0 (paper revision): the numerical results are unchanged. Three checking/documentation fixes were applied: the instrument_rates.py docstring now refers to Figure 1; positive_background.py prints the vacuum exponent at 9 digits and reports a non-binding saturation instead of clipping a negative value; reproduce.py asserts the alternative-hypothesis budget as well as the null budget. The paper is at https://github.com/Expwy9264/monitored-quantum-dynamics and the release is v2.0.0.

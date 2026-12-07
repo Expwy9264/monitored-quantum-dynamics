@@ -1,0 +1,277 @@
+\section{Certification from the full record}\label{sec:full}
+
+Write $g(e)$ for the piecewise affine interpolation of $g(n)=1-q^{n+1}$ on the nonnegative
+integers. An opportunity is a count $\ell>0$. Its probability for input $\rho$ is
+$\Tr[\rho(I-q^{N+1})]$, at most $g(e)$ when $\Tr(\rho N)\le e$. This follows by Jensen's inequality
+for the increasing concave interpolation. At every $e=n+\theta$ with $n\in\mathbb Z_{\ge0}$ and
+$\theta\in[0,1]$ it is attained by a probe with weights $1-\theta,\theta$ on the adjacent numbers
+$n,n+1$. The function $g$ is strictly increasing on $[0,\infty)$, $g(0)=1-q>0$, and $g(e)\uparrow1$.
+
+For such a probe, label the two numbers coherently by orthogonal states of a two-level reference,
+and measure this reference only after the use. Conditional on the reference label, the output
+number is the input number or that number plus $\ell$. An equality test distinguishes the two
+possibilities when $\ell>0$. These probes can also be encoded with complementary reference
+occupations so that signal plus reference has exactly $n+1$ photons. One fresh preparation per
+use, one idler count, and a reference measurement and signal number comparison on each usable
+record recover a classical erasure experiment. Its symbols have probabilities $1-g(e)$ for an
+erasure, $g(e)(1-p)$ for successful restoration, and $g(e)p$ for a missed restoration.
+
+\subsection{Energy capped on each observed history}\label{sec:history-wise}
+
+\begin{theorem}[History-wise cap]\label{thm:strong}
+With equal priors for $p=0$ and a specified $p>0$, the minimum Bayes error with at most $M$ uses
+and signal mean at most $E$ immediately before each use on each accessible classical history is
+\begin{equation}\label{eq:risk}
+ R^*_M=\frac12[1-pg(E)]^M.
+\end{equation}
+One independent probe per use as above attains this value. Declaring leakage at the first detected
+missed restoration has zero false alarm and missed detection probability $[1-pg(E)]^M$.
+\end{theorem}
+
+\begin{proof}
+Retain the subensemble under $p>0$ in which all $\ell>0$ records are restored. On any complete null
+history its unnormalized state is the null state multiplied by $(1-p)^s$, where $s$ is the number
+of opportunities. This holds inductively for arbitrary controllers and quantum memories because
+each recorded restored operation is the null operation multiplied by $1-p$ and all interposed
+operations are hypothesis independent. The resulting positive state is a common substate of both
+final states. Any test has average error at least half its trace, including tests with early
+stopping, which can be padded with extra uses. Under the null, the conditional probability of an
+opportunity at each stage is at most $g(E)$. Iterating the conditional expectation of $(1-p)^s$
+proves that the common trace is at least $[1-pg(E)]^M$. The independent adjacent-number experiment
+attains this bound through its exact recovery bit on every opportunity.
+\end{proof}
+
+\subsection{Averaged energy and adaptive allocation}\label{sec:average}
+
+Now impose mean input energy at most $E$ at each round, averaged over all histories under each
+hypothesis separately. Denote the inverse of $g$ on $[g(0),1)$ by $h$, and set $h(1)=+\infty$. For
+$x=0,y=0$ use the perspective value $xh(y/x)=0$. Let $x_{k,s}$ be the null probability that there
+have been $s$ opportunities after $k$ uses, and $y_{k,s}$ the null probability of that state and an
+opportunity on the next use. Entries outside $0\le s\le k$ are zero.
+
+\begin{theorem}[Averaged cap and exact finite LP]\label{thm:average}
+Fix $M<\infty$ and $E\ge0$. The optimum equal-prior risk for $0$ versus $0<p\le1$, under the
+averaged cap, is half the minimum of
+\begin{equation}\label{eq:opt}
+ \sum_{s=0}^M x_{M,s}(1-p)^s,\qquad (1-p)^0=1,
+\end{equation}
+over $x_{0,0}=1$ with $g(0)x_{k,s}\le y_{k,s}\le x_{k,s}$ for $0\le k<M$ and $0\le s\le k$, and
+\begin{align}
+ x_{k+1,s}&=x_{k,s}-y_{k,s}+y_{k,s-1}
+ \qquad(0\le k<M,\ 0\le s\le k+1),\label{eq:transition}\\
+ \sum_{s=0}^k x_{k,s} h(y_{k,s}/x_{k,s})&\le E\qquad(0\le k<M).\label{eq:budget}
+\end{align}
+An optimal strategy uses fresh adjacent-number probes controlled by the number of opportunities
+until a missed restoration is detected. The optimization is exact, not a relaxation, and it admits
+the finite linear program of Appendix~\ref{app:lp}.
+\end{theorem}
+
+The proof is in Appendix~\ref{app:lp}. The lower bound is the common-substate argument: for any
+strategy the null probabilities satisfy the constraints, and the common trace is at least the
+LP objective. The upper bound constructs a strategy that attains the LP transitions: at state
+$(k,s)$ it uses the probe of mean $h(y_{k,s}/x_{k,s})$, which produces an opportunity with
+probability exactly $y_{k,s}/x_{k,s}$ under the null. Under the alternative the weight of a
+no-miss history with $s$ opportunities is $(1-p)^s$ times its null weight, so the averaged energy
+under the alternative is at most the null averaged energy. The finite LP represents the
+perspective of $h$ by its affine pieces on $[g(0),g(N_k)]$ and is exact because every feasible
+strategy has $x_{k,s}\ge\nu_k>0$, with $\nu_{k+1}=\nu_k\min\{g(0),1-g(E/\nu_k)\}$.
+
+\paragraph{A strict adaptive improvement.}
+Take $q=1/2$, $E=1/4$, and $M=2$. The first opportunity probability $a$ is at most
+$g(1/4)=9/16$. The two null states at round two have weights $1-a$ and $a$, both above $E=1/4$, so
+their feasible individual means are at most $4/7$ and $4/9$, both below one. In this range
+$g(e)=1/2+e/4$. Per unit of averaged energy, allocation after $\ell_1=0$ reduces \eqref{eq:opt} by
+$p/4$, and allocation after $\ell_1>0$ reduces it by $p(1-p)/4$. Giving all the energy to the
+former event makes the objective decrease with $a$. Thus $a=9/16$ and the second mean there is
+$4/7$, with vacuum on the other history. The optimum twice-risk is
+$(1-9p/16)^2-9p^2/256$, strictly below the history-wise optimum $(1-9p/16)^2$. The difference
+$9p^2/256$ is the value of conditioning the second action on the first observation. This example
+is checked by exact rational arithmetic in the reproduction package.
+
+\subsection{Exact averaged-energy exponent and the low-energy crossover}\label{sec:exponent}
+
+In addition to the averaged cap, optionally impose a fixed integer signal number-support cap $B$
+at each use, so $0\le E\le B$. Write $R_M^*(E,B)$ for the optimal equal-prior error on $0$ versus
+$0<p<1$, set $\lambda=-\log(1-p)$, and write $r(e)=-\log[1-pg(e)]$. Use $B=\infty$ for the
+uncapped case with $g(\infty)=1$.
+
+\begin{theorem}[Exact averaged-budget exponent]\label{thm:exponent}
+For $E>0$, the averaged-energy optimum has the exact exponent
+\begin{equation}\label{eq:exponent}
+ \lim_{M\to\infty}-\frac{1}{M}\log[2R_M^*(E,B)]
+ =\min\{\lambda g(E),r(B)\}.
+\end{equation}
+At $E=0$ its exponent is $r(0)$. For any fixed integer $B\ge1$ the right limit at $E=0$ strictly
+exceeds $r(0)$. For any target rate $R\in(r(0),\min\{\lambda g(0),r(B)\})$ and all sufficiently
+small $E>0$, the smallest positive number of uses needed to obtain
+$2R_M^*(E,B)\le e^{-RM}$ is of order $\log(1/E)$.
+\end{theorem}
+
+The proof is in Appendix~\ref{app:exponent-proof}. The exponent \eqref{eq:exponent} is the
+specialization of Theorem~\ref{thm:positive} to the Bernoulli mark law of the one-count model and
+the linear opportunity curve \eqref{eq:gone}; the finite linear program of
+Theorem~\ref{thm:average} supplies the finite-horizon optimality that the asymptotic theorem does
+not. The converse has two independent bounds. Under
+the null the common-substate trace is $\E_0e^{-\lambda S_M}$; the averaged constraint gives
+$\E_0S_M\le Mg(E)$, so Jensen bounds the trace below by $e^{-\lambda Mg(E)}$. With a finite cap
+$B$ the conditional opportunity probability is at most $g(B)$, and the tower bound gives
+$e^{-Mr(B)}$; in the uncapped case $S_M\le M$ gives $e^{-\lambda M}$. For achievability, choose
+$0<v<\min\{g(E),r(B)/\lambda\}$ and two probe means $e_b<E$ and $e_h\ge e_b$ with $e_h\le B$,
+$g(e_b)>v$, and $\rho=e^{\lambda v}[1-pg(e_h)]<1$. Use the high probe while
+$G_k=vk-S_k$ exceeds a threshold $u$, and the baseline probe otherwise. A small $\theta>0$
+satisfies $e^{\theta v}[1-g(e_b)+g(e_b)e^{-\theta}]\le1$ because the derivative at zero is
+$v-g(e_b)<0$. Under the null this makes $\E_0e^{\theta G_k}\le1$ for every $k$, even when probes
+switch, so the cost per null round is at most $e_b+(e_h-e_b)e^{-\theta u}$. Choose $u\ge0$ to place
+this below $E$. The mean under the alternative is no greater, because all ongoing paths have
+weights $(1-p)^{S_k}$ times their null weights. On high-probe histories
+$\E_0[e^{\lambda G_{k+1}}\mid G_k]=\rho e^{\lambda G_k}$; on the other histories
+$G_{k+1}\le u+v$. Hence $\E_0e^{\lambda G_M}\le1+e^{\lambda(u+v)}/(1-\rho)$, and the miss
+probability is $e^{-\lambda vM}\E_0e^{\lambda G_M}$. Taking $v$ up to its upper limit proves
+\eqref{eq:exponent}. At zero energy the signal is vacuum, and the independent exact law gives
+$r(0)$. Strict convexity of $e^{-\lambda x}$ gives $r(0)<\lambda g(0)$, and monotonicity gives
+$r(0)<r(B)$ for $B\ge1$.
+
+For the small-$E$ lower bound on the required horizon, set $b=1-pg(0)$,
+$\delta=g(E)-g(0)=q(1-q)E$ for $E\le1$, and $F_k=\E_0(1-p)^{S_k}$. The conditional opportunity
+probability $a_k$ obeys $a_k\ge g(0)$ and $\E_0(a_k-g(0))\le\delta$. Therefore
+\begin{equation}\label{eq:crossover-recursion}
+ F_{k+1}=bF_k-p\,\E_0[(1-p)^{S_k}(a_k-g(0))],
+ \qquad 0\le b^M-2R_M^*(E,B)\le \delta/g(0).
+\end{equation}
+Here the right-hand estimate follows by iterating the recurrence, and the independent vacuum
+protocol gives the sign. The optimal error divided by the vacuum error tends to one if
+$Mr(0)-\log(1/E)\to-\infty$. In particular, for all $1\le M\le b_0\log(1/E)$ with fixed
+$0<b_0<1/r(0)$ the ratio tends to one uniformly. On this range the target requires the ratio to be
+at most $\exp[-(R-r(0))M]\le\exp[-(R-r(0))]<1$. For the sufficient scale, fix
+$R/\lambda<v<\min\{g(0),r(B)/\lambda\}$, set $e_b=0$, choose a finite $e_h\le B$ with
+$r(e_h)>\lambda v$, and take $u=\theta^{-1}\log(e_h/E)$. Then
+$2R_M^*(E,B)\le C(e_h/E)^{\lambda/\theta}e^{-\lambda vM}$ with constants independent of $E$. This
+meets rate $R$ for $M$ above a constant times $\log(1/E)$.
+
+The exponent uses a bounded high-energy pulse triggered by a deficit in the observed opportunity
+count. The zero-budget and infinite-horizon limits do not commute. This conclusion does not
+require tails at arbitrarily high photon number. For a zero null and alternatives $p\ge p_*>0$,
+the zero-false-alarm policy optimized at $p_*$ also gives the minimax risk or exponent over the
+alternatives, since its miss probability decreases with $p$.
+
+The advantage comes from imposing the budget on the average over evolving histories. In
+fixed-sample binary controlled sensing with an unconstrained choice of action, an optimal Chernoff
+action can be used at every round \cite{nitin}. Under the present mean constraint the best
+high-energy action cannot be used at every round. Its value comes from applying it
+disproportionately to histories likely to contribute to the error.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.98\linewidth]{exponents.pdf}
+\caption{Certification with $q=0.8$, $p=0.6$ and a peak of one photon. (a) The exact limits in
+Theorem~\ref{thm:exponent} and \eqref{eq:risk}. The open circle is the right limit of the
+averaged-budget exponent. (b) The finite-horizon exponent of the threshold policy, calculated by
+propagating the null counter distribution and its no-miss weights. These trajectories are
+achievable rates, with $\theta=0.23$ and $v=0.18$.}\label{fig:exponents}
+\end{figure}
+
+\subsection{Peak support and one-count implementation}\label{sec:one-count}
+
+For input support $0,\ldots,B$ with an integer photon cap, the all-positive-count restoration model
+meets the conditions of Theorem~\ref{thm:reduction}. Its opportunity effect is $I-q^{N+1}$ and the
+adjacent-number probe and label attain and read the frontier. In particular every strategy can be
+simulated from independent $g(B)$ experiments by thinning if only peak support is imposed. The same
+reduction works for passive attenuation with monitored lost-photon count and conditional number
+restoration. Its opportunity curve interpolates $1-\eta^n$ on the allowed levels. It has $g(0)=0$,
+giving a continuous low-energy exponent when the restoration laws have common support.
+
+\paragraph{A single-count, one-photon test.}
+The amplifier can instead report only whether $\ell=1$. For the complementary result it discards
+the signal and prepares vacuum, a parameter-independent operation on the complementary substate.
+At $\ell=1$ it uses \eqref{eq:instrument}. This retains the same success Kraus operator at $p=1$.
+The long dark experiment of Sec.~\ref{sec:dark} permits intermediate states above the one-photon
+discrimination cap. With input support in $\ket0,\ket1$, the opportunity rate on energy
+$e\in[0,1]$ is
+\begin{equation}\label{eq:gone}
+ g_{\rm one}(e)=q(1-q)\,[1+(2q-1)e].
+\end{equation}
+For $q>1/2$ it is increasing and has positive vacuum rate. Thus \eqref{eq:exponent} and its
+logarithmic crossover apply with $B=1$ and $g_{\rm one}$. The instrument needs the one-count flag
+and a signal number comparator on levels $0,1,2$.
+
+Only the coherent transfer of one signal excitation to a qubit in the ground state is needed on
+this branch. In a rotating frame, resonant exchange with phases $0$ and $\pi/2$ yields controls
+proportional to $\operatorname{diag}(X,\sqrt{2}X)$ and
+$\operatorname{diag}(Y,\sqrt{2}Y)$ on the one- and two-excitation blocks, where $X,Y,Z$ are Pauli
+matrices. Their commutators yield the corresponding $Z$ generator with relative weight $2$, then
+$X,Y$ generators with relative weight $2\sqrt{2}$. Linear combinations isolate the blocks, giving
+the Lie algebra of $\mathrm{SU}(2)\times\mathrm{SU}(2)$. With reversible exchange controls,
+finite-dimensional controllability \cite{jur} gives the same $-iX$ swap on both blocks, so the
+qubit factors out in the excited state with the two signal amplitudes intact. This requires
+controllable resonant exchange, independent phase changes, and qubit reset. Two-mode squeezing
+interactions in circuit cavities are supported by bilinear-coupling engineering \cite{zhang}. This
+is a finite-sector controllability statement for the stated Hamiltonians. Pulse times,
+out-of-sector leakage, detector confusion and reset fidelity require device-specific calibration.
+We have no measurements of these quantities for an integrated instrument.
+
+\subsection{Physical background and imperfect readout}\label{sec:background}
+
+Consider $0\le p_0<p_1\le1/2$, $\Delta=p_1-p_0$, and target error rates each at most
+$\alpha\le1/4$. Under either mean-energy convention the necessary and sufficient number of uses
+is, up to absolute constants,
+\begin{equation}\label{eq:background}
+ \frac{p_1\log(1/\alpha)}{g(E)\Delta^2}.
+\end{equation}
+For the converse, include the latent bit on every opportunity in a virtual transcript. For a
+complete transcript the conditional signal and controller states are independent of the
+hypothesis. The chain rule for relative entropy therefore charges $d(p_0\|p_1)$ per opportunity
+under $p_0$. Jensen's inequality with the averaged constraint bounds the expected number of
+opportunities by $Mg(E)$, including controllers with quantum memories. Data processing to the
+final test gives $M g(E)d(p_0\|p_1)\ge d(\alpha\|1-\alpha)$. Here $d(a\|b)$ is Bernoulli relative
+entropy. Use $d(p_0\|p_1)\le\Delta^2/[p_1(1-p_1)]$ and
+$d(\alpha\|1-\alpha)=(1-2\alpha)\log[(1-\alpha)/\alpha]$.
+
+For independent optimum probes, the affinity of the two single-use laws is $1-g(E)H$, where
+$H=1-\sqrt{p_0p_1}-\sqrt{(1-p_0)(1-p_1)}\ge\Delta^2/(8p_1)$. A likelihood-ratio test with
+threshold one has sum of errors bounded by $(1-g(E)H)^M$, since $\min(a,b)\le\sqrt{ab}$ on each
+reported record. This proves \eqref{eq:background}. For $p_0=0$ the exact law is \eqref{eq:risk}
+under the history-wise cap, whereas for $\Delta\ll p_0$ the requirement scales as $p_0/\Delta^2$.
+If two counts can be resolved but the terminal comparator flips its result with calibrated
+false-positive $\beta$ and false-negative $\gamma$, the same achievable affinity uses
+$\widetilde p_i=\beta+(1-\beta-\gamma)p_i$ in place of $p_i$. The ideal converse remains a lower
+bound. A detector with unknown background can erase identifiability of the physical parameter.
+
+For fixed $E>0$, $B$, and $p_1\in(0,1)$, the exact zero-background exponent is stable as
+$p_0\downarrow0$ in the following sense. Set $t=(1-p_1)/(1-p_0)$. On every positive count, the
+operation at $p_1$ dominates $t$ times the one at $p_0$ in completely positive order. On zero
+counts they agree. The common trace is at least $\E_{p_0}t^{S_M}$, giving the same two exponent
+upper bounds as in \eqref{eq:exponent} with $\lambda=-\log t$ and $p=1-t$. For a lower bound, run
+a fixed finite block of the zero-background policy, output one bit indicating any detected miss,
+and repeat blocks independently. This uses at most the null budget under either positive
+parameter. If $\beta_i$ denotes the probability of no miss in a block, then $\beta_0\to1$ as
+$p_0\downarrow0$ and $\beta_1$ is fixed. For any $s\in(0,1)$ the Chernoff coefficient of the block
+is $\beta_0^{1-s}\beta_1^s+(1-\beta_0)^{1-s}(1-\beta_1)^s$, tending to $\beta_1^s$. Taking $s$ up
+to one and using arbitrarily long finite blocks of the zero-background policy proves convergence
+of the achievable exponent to \eqref{eq:exponent}.
+
+For finite blocks of length $L$, $1-\beta_0\le p_0 Lg(E)$ by a union bound on retained shifts. If
+$\beta_1\le e^{-RL}$, then $p_0 Lg(E)\le e^{-sRL/(1-s)}$ suffices for a repeated-block exponent at
+least $sR-(\log 2)/L$. With $L$ of order $\log(1/E)$ this gives an explicit, sufficient joint
+calibration regime. It does not assert the best tolerated background.
+
+\input{positive-section}
+
+\paragraph{Finite component requirements.}
+The independent protocol uses a signal number comparator up to $\lceil E\rceil$ with one overflow
+outcome. If no access to each $\ell$ is required for the comparison, the external record can be
+reduced to $\ell=0$ versus $\ell>0$, while device recovery still uses $\ell$ internally. On inputs
+bounded by $B$, a detector that marks $\ell>J$ as overflow can be compared with the ideal
+experiment. For $1<t<(1-q)^{-1}$ its single-use overflow probability satisfies
+\begin{equation}\label{eq:overflow}
+ \Pr(\ell>J)\le t^{-J-1}\bigl[q/(1-(1-q)t)\bigr]^{B+1}.
+\end{equation}
+This follows from the negative-binomial probability generating function and remains valid for
+referenced inputs by taking the number marginal. A union bound counts overflow as failure through
+$M$ capped uses. If the calibrated finite-range instrument, including preparation and recovery,
+has trace distance (one half the trace norm) error at most $\xi$ for every referenced capped input,
+a telescoping replacement bounds a final distribution's variation distance by $M\xi$. Terminal
+errors can instead be included in the calibrated affinity when the independence model above
+applies. Counting the drive or recovery steps is separate: for distinct full uses the expected
+total number shifted into the reservoir is at most $M(E+1)(1-q)/q$, and a sequential
+single-photon return uses at most $\ell$ transfers on a record of count $\ell$. A finite-range
+proposal must specify the addressed range, component error and run duration before interpreting
+\eqref{eq:background} as a laboratory prediction.

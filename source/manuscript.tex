@@ -1,0 +1,158 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1.04in,vmargin=0.96in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{assumption}{Assumption}[section]
+\newtheorem{remark}{Remark}[section]
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\dd}{\mathrm d}
+\graphicspath{{figures/}}
+\title{Energy-constrained certification of\\ monitored quantum dynamics}
+\author{Yue Wang\\[2pt]\small Sichuan University}
+\date{}
+\hypersetup{pdftitle={Energy-constrained certification of monitored quantum dynamics},
+            pdfauthor={Yue Wang}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+How much probe energy is needed to distinguish faults in a monitored quantum device?
+For memoryless instruments on a fixed finite-dimensional input support, with trace-matched
+branches and exact branch readout by probes that maximize the probability of an informative
+record at each budget, we prove that a controlled classical experiment has the same minimum
+Bayes error as arbitrary adaptive quantum strategies, at every finite horizon. This extends the
+exact reduction of adaptive strategies to classical tests from environment-seizable dephasing
+channels to this instrument class. The mean input energy is constrained at each call, averaged
+over observation histories separately under each hypothesis. For finitely many distinct fault
+laws with common support we determine the optimal Bayes error exponent for this model; it is the
+minimum of two directional exponents and jumps at zero budget exactly when the maximal
+informative-record probability is positive for ground-state probes and strictly greater at peak
+energy. The exponent is a scalar, not the full region of pairwise exponents. A thermal-qubit
+collision realizes the criterion. In its cold-bath case with disjoint fault supports a jump
+persists and appears on an inverse-energy time scale. Separately, for repeated counts in a
+fixed-gain bosonic amplifier with a fixed positive vacuum fidelity, the minimum joint dark-event
+energy is of order the square root of the logarithm of the inverse amplitude tolerance,
+uniformly in the horizon, while the conditional energy grows as the inverse square of that
+tolerance. We state the assumptions of each result and separate proven statements from model
+calculations and numerical benchmarks.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A feedback fault may be visible only on measurement records that trigger a correction.
+Increasing the probe energy can increase the frequency of these testable events, yet the best
+experiment need not spend its energy uniformly. We ask how much can be certified under a fixed
+peak support and a mean input energy cap at each call, imposed separately under every hypothesis
+because the controller's decisions depend on the observed records.
+
+The paper has two parts that share a common object but are not a single unified theorem.
+The first part (\S\ref{sec:general}) concerns monitored quantum instruments: a reset, correction,
+or feedback step whose failure is revealed only on certain public records. We use ``monitored'' in
+the instrument sense---the classical record of a memoryless monitored reset or correction---and
+not in the sense of continuous monitoring of a many-body circuit. We isolate the
+\emph{opportunity curve} $g(e)$, the largest probability of an informative record attainable by
+an input of mean energy $e$. Under two structural assumptions---\emph{trace matching}, which makes
+the public opportunity a hypothesis-independent effect, and \emph{frontier readability}, which
+makes the fault mark exactly readable on an opportunity by an energy-optimal probe---we prove a
+classical reduction (Theorem~\ref{thm:reduction}). The reduction is of the same exact type as the
+reduction of arbitrary adaptive strategies to randomized classical tests established by
+Huang, Lami, and Wilde for environment-seizable dephasing channels \cite[Eqs.~(8)--(10)]{huang};
+the new elements here are the instrument class, the energy-dependent opportunity probability, and
+the hypothesis-specific roundwise budget. The reduction preserves those budgets and covers
+references, quantum memory, feed-forward, and terminal decisions. For two common-support fault laws
+we then determine the optimal Bayes error exponent for this model
+(Theorem~\ref{thm:positive}) and its discontinuity at zero budget. For finitely many laws one
+policy attains the minimum pairwise exponent while meeting every budget simultaneously
+(Theorem~\ref{thm:multi}); this is the fixed-horizon, roundwise-budget, instrument-level analogue
+of the region-achievability theorem of Hsu and Wang \cite[Thm.~2]{hsuwang}. A thermal-qubit
+collision provides a finite-dimensional realization of the criterion and a solvable
+disjoint-support case.
+
+The second part (\S\ref{sec:dark}--\S\ref{sec:full}) concerns a fixed-gain bosonic amplifier.
+Here the relevant question is not a Bayes exponent but the minimum terminal energy needed to make
+a prescribed dark record likely, under either a joint or a conditional probability convention.
+We compute the exact conditional frontier and two-sided joint bounds (Theorem~\ref{thm:vacuum})
+and prove that the same orders survive a positive vacuum-fidelity floor (Theorem~\ref{thm:robust}).
+For the associated one-count erasure experiment we give the history-wise risk
+(Theorem~\ref{thm:strong}), an exact finite-horizon linear program for the averaged budget
+(Theorem~\ref{thm:average}), and the averaged-budget exponent (Theorem~\ref{thm:exponent}), which
+is the specialization of Theorem~\ref{thm:positive} to the one-count mark law and the linear
+opportunity curve. The two parts are connected by the same frontier idea: in both, the energy buys
+a probability of a usable record, and the statistical value of that record is separated from its
+cost. The amplifier analysis does not require the instrument reduction, and no claim is made that
+the two models are equivalent.
+
+\paragraph{Relation to prior work.}
+Energy-constrained channel discrimination was formalized by Wilde, Berta, Hirche, and Kaur
+\cite[Sec.~III F, Eq.~(40); Prop.~16]{wilde}, and exact reductions of adaptive strategies to
+classical tests were given for environment-seizable bosonic dephasing channels by Huang, Lami, and
+Wilde \cite[Eqs.~(8)--(10)]{huang}. Energy-constrained upper bounds for fully adaptive bosonic
+protocols were proved by Huang, Lami, Singh, and Wilde \cite[Prop.~1]{hsingh}. Here recovering an
+informative branch is conditional on a record whose rate depends on input energy; retaining both
+the rate and the cost is needed for the feedback comparison. With unconstrained actions, classical
+fixed-length binary controlled sensing has a stationary Chernoff-optimal probe
+\cite{nitin,hayashi}, and adaptive strategies do not improve the asymptotic exponents for the
+channel classes analyzed by Salek, Hayashi, and Winter \cite{salek}. A distinct fixed-horizon
+feedback coding problem exhibits a discontinuity in reliability as a function of the feedback rate
+\cite{mirghaderi}. Expected sensing costs also arise in sequential multihypothesis testing with a
+variable stopping time \cite{hsuwang}. The present discontinuity concerns a mean probe budget at
+fixed peak support and fixed hypothesis laws, with the budget imposed at every call.
+Section~\ref{sec:novelty} gives a theorem-by-theorem comparison with the closest work; in
+particular, the energy-dependent opportunity curve and the zero-budget criterion of
+Theorem~\ref{thm:positive} are not contained in the controlled-sensing or
+channel-discrimination results we compare with.
+
+\paragraph{Why the adaptive exponent can be strictly larger.}
+Without the mean-energy budget, the classical experiment of Theorem~\ref{thm:reduction} is a
+standard controlled-sensing problem. In that setting adaptive choices do not improve the
+asymptotic exponent for the channel classes covered by the no-advantage theorems
+\cite{hayashi,salek,hirche}. The strict improvement in Theorem~\ref{thm:positive} is therefore not
+a violation of those results: it is due to the per-round mean-energy constraint, which makes the
+action at each round a scarce resource that can be allocated unevenly across histories. The
+corridor strategy spends the peak probe only on the histories that dominate the error, and the
+constraint holds in expectation under each hypothesis.
+
+\paragraph{Scope and status of the results.}
+The reduction of Theorem~\ref{thm:reduction} is exact under
+Assumptions~\ref{as:support}--\ref{as:budget}. The exponent theorems are asymptotic statements
+about the Bayes error as the horizon grows, with the budget fixed; they determine the scalar Bayes
+exponent, not the full region of individual pairwise exponents. The conditional frontier of
+Theorem~\ref{thm:vacuum} is exact; the joint statement is a two-sided bound of fixed additive
+width, and the asymptotic law is an order statement. The robustness statement is an order
+statement with constants depending on the gain and on the vacuum-fidelity floor. The
+physical-implementation paragraphs identify operations that would be needed in a device; they do
+not report device performance. Numerical benchmarks are model calculations and are labeled as
+such. Proposition~\ref{prop:compact} in Appendix~\ref{app:compact} is a compactness lemma used only
+to justify attainment in the dark-record optimization; it is not a load-bearing result of the
+certification theory.
+
+\paragraph{Coordinate localization and energy.}
+Let $N\ket n=n\ket n$ and $P_L=\sum_{n<L}\ket n\bra n$. The energy form of a unit vector is
+$\mathcal E(\psi)=\sum_n n|\psi_n|^2$, in units of $\hbar\omega$ above the vacuum. A tail mass of
+$\gamma^2$ at level $L$ contributes energy $\gamma^2L$, so fixed tail mass and finite support
+allow unbounded energy. This is why the finite-dimensional support cap in
+Assumption~\ref{as:support} is part of the model rather than a technical convenience.
+
+\input{sec-general}
+\input{sec-amplifier}
+\input{sec-dark}
+\input{sec-full}
+\input{sec-scope}
+
+\appendix
+\input{app-proofs}
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}
