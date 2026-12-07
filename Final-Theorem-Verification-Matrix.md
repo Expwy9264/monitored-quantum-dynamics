@@ -81,7 +81,7 @@ theorem was found.
 ## 5. Final status
 
 - **Core theorems:** 9/9 **VERIFIED**.
-- **Supporting lemmas:** 8/8 **VERIFIED**.
+- **Supporting lemmas:** 10/10 **VERIFIED** (B.2; 4.1; C.1–C.3; D.1–D.3; H.1–H.2).
 - **Numerical claims:** **VERIFIED**.
 - **Physical-device claims:** **PLAUSIBLE**.
 - **Novelty:** **PARTIALLY PRIOR**.
