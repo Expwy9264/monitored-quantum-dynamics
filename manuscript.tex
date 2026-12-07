@@ -416,12 +416,22 @@ the signal input was in its ground-state component and the output is excited. Fo
 signal input was in its excited component and the output is in the ground state. Following a
 detected exchange, flip the signal to restore its original occupation or skip this operation, with
 probabilities given by the hidden mark law. Conditional on the public flag, the signal's final
-occupation reads the mark exactly. For both recovery branches the effect is
+occupation reads the mark exactly.
+
+To derive the opportunity effect, condition on the bath initial state. The flag \(1\to0\) requires
+an initially excited bath and a successful swap, hence has probability \(\eta r\); on this flag the
+signal input is projected onto \(\ket0\bra0\). The flag \(0\to1\) requires an initially ground bath
+and a successful swap, hence has probability \(\eta(1-r)\); on this flag the signal input is
+projected onto \(\ket1\bra1\). Therefore
 \begin{equation}\label{eq:collision}
- F=\eta\big[r\ket0\bra0+(1-r)\ket1\bra1\big],
+ F=\eta r\ket0\bra0+\eta(1-r)\ket1\bra1
+ =\eta\big[r\ket0\bra0+(1-r)\ket1\bra1\big],
  \qquad g(e)=\eta[r+(1-2r)e].
 \end{equation}
-Thus $0<r<1/2$ activates the jump for distinct common-support fault laws. At $r=1/2$ the ground and
+The factor \(\eta\) multiplies both terms: the flag probabilities are \(\eta r\) and
+\(\eta(1-r)\), not \(\eta r\) and \(1-r\). In particular \(g(0)=\eta r\),
+\(g(1)=\eta(1-r)\), and \(g(0)=g(1)=\eta/2\) at \(r=1/2\). Thus $0<r<1/2$ activates the jump for
+distinct common-support fault laws. At $r=1/2$ the ground and
 peak opportunity rates coincide. Cooling the bath to $r=0$ removes the jump and gives
 $\gamma(E)=\eta E\min_iD_i+O(E^2)$. Here $E$ is measured in units of the signal qubit gap. The
 model requires fresh bath preparation, measurement of its occupation, controlled exchange, and
@@ -748,9 +758,19 @@ L$, if any, have $\|A^k\psi\|\le Hb_k\le\epsilon$. For the conditional upper bou
 dimension argument gives energy at most $m+1$. Alternatively take
 $y=L^{-1/2}\sum_{k<L}\ket k$, and let $\phi$ be the normalization of $(B_\psi^\dagger)^{-1}y$.
 This vector lies in the first $L$ levels, because $B_\psi^\dagger$ restricts to an invertible
-finite upper triangle there. Its pre-normalization norm is at least $1/H$, and
-$\|B_\psi\ket k\|\ge s$. Hence every conditional amplitude is at most $H/(s\sqrt L)$. Taking
-$L=\lceil(H/(s\epsilon))^2\rceil$ proves the second rate. The fixed-input minimum is attained:
+finite upper triangle there. Let \(v=(B_\psi^\dagger)^{-1}y\), so \(\phi=v/\|v\|\). Since
+\(\|y\|=1\) and \(y=L^{-1/2}\sum_{k<L}\ket k\), we have
+\(|\bra k y\rangle|=L^{-1/2}\). From
+\(1=\|y\|=\|B_\psi^\dagger v\|\le H\|v\|\), we get \(\|v\|\ge1/H\). Therefore
+\begin{equation}\label{eq:cond-amp}
+ |\bra\phi B_\psi\ket k|
+ =\frac{|\bra k y\rangle|}{\|v\|}
+ \le\frac{H}{\sqrt L}.
+\end{equation}
+Dividing by \(\|B_\psi\ket k\|\ge s\) gives \(H/(s\sqrt L)\). Taking
+\(L=\lceil(H/(s\epsilon))^2\rceil\) makes this at most \(\epsilon\), and the readout energy is at
+most \(L\). If \(L>m+1\), truncate at \(m+1\); the energy is then at most \(m+1\), which is the
+other branch of the minimum. This proves the second rate. The fixed-input minimum is attained:
 there is a finite-energy trial readout, and any minimizing sequence can be confined to a compact
 readout energy sublevel as in Proposition~\ref{prop:compact}. The amplitude constraints are
 continuous for fixed $\psi,m$. For the optimized pair budget the vacuum has input energy zero and
@@ -1199,9 +1219,9 @@ statement as proof of novelty.
 \paragraph{Data availability.}
 \begin{sloppypar}
 No experimental data were used. The Python scripts and numerical data (CSV files) supporting the
-theoretical figures and benchmarks are available in GitHub release v3.0.1 of the project
-repository, \href{https://github.com/Expwy9264/monitored-quantum-dynamics/releases/tag/v3.0.1}{github.com/Expwy9264/monitored-quantum-dynamics/releases/tag/v3.0.1}.
-The release archive is the file \texttt{reproduction-code-and-data-v3.0.1.zip}. The revision's
+theoretical figures and benchmarks are available in GitHub release v3.0.2 of the project
+repository, \href{https://github.com/Expwy9264/monitored-quantum-dynamics/releases/tag/v3.0.2}{github.com/Expwy9264/monitored-quantum-dynamics/releases/tag/v3.0.2}.
+The release archive is the file \texttt{reproduction-code-and-data-v3.0.2.zip}. The revision's
 reproduction package, including the verification records described in
 \S\ref{sec:audit-summary}, is included with the submission. The numerical values are theoretical
 outputs, not experimental measurements.
@@ -1214,10 +1234,11 @@ The author received no funding for this work and declares no competing interests
 The author set the research direction, chose the models and claims, and is responsible for the
 final text. OpenAI Codex (2026; exact build not recorded) assisted with literature searches,
 mathematical checking, numerical scripts, and drafting of the original v1.1.0 manuscript. The
-v2.0.0/v3.0.0 revision and the final mathematical repair reported here used a DeepSeek Harness
-coding agent (DeepSeek Flash model; exact build not recorded; 7 December 2026) for independent
-re-derivation, proof auditing, literature verification, numerical reproduction, and LaTeX editing;
-OpenAI Codex was not used for the final repair. The author specified the checks, reviewed the audit
+v2.0.0/v3.0.0/v3.0.1 revisions and the final v3.0.2 submission revision reported here used a
+DeepSeek Harness coding agent (DeepSeek Flash model; exact build not recorded; 7 December 2026) for
+independent re-derivation, proof auditing, literature verification, numerical reproduction, and
+LaTeX editing; OpenAI Codex was not used for the final submission revision. The author specified
+the checks, reviewed the audit
 records, and is responsible for verifying and approving the final text. The figures were plotted
 with Matplotlib from numerical calculations based on the theoretical models. No experimental data
 or AI image-generation tools were used. The author takes responsibility for the manuscript and its

@@ -1,254 +1,340 @@
-# Final Mathematical Audit — v3.0.1
+# Final Mathematical Audit — v3.0.2
 
 **Manuscript:** *Energy-constrained certification of monitored quantum dynamics*
-**Version:** v3.0.1 (final mathematical repair of v3.0.0)
+**Version:** v3.0.2 (final submission revision of v3.0.1)
 **Date:** 7 December 2026
-**Baseline:** v3.0.0, 43 pp, `PRXQuantum-Final-Revision/`
-**Final:** 43 pp, `PRXQuantum-Final/`
+**Baseline:** v3.0.1, 43 pp, `PRXQuantum-Final/`
+**Final:** 44 pp (43 pp baseline + one page of explicit derivations), `PRXQuantum-Submission-Final/`
 **Auditor:** DeepSeek Harness coding agent (DeepSeek Flash model; exact build not recorded)
 
 ---
 
 ## 0. Executive summary
 
-The v3.0.0 manuscript contained one genuine mathematical error in Appendix H: the low-variance
-case of Lemma H.1 inferred \(\sum_t f(e_t)=o(M)\) from \(V<M^{4/3}\), which is false because
-\(M^{4/3}/M\to\infty\). The error is repaired in v3.0.1 by splitting at \(V=M^{3/4}\), using a
-Hellinger-affinity bound in the low-variance case and Berry–Esseen in the high-variance case.
-Theorem H.1 is re-verified; its statement is unchanged. The adaptive-advantage claims remain
-supported, with the four benchmark classes stated explicitly. Theorem 4.2 is re-verified; no
-change. All other core theorems are rechecked and remain **VERIFIED** under their stated
-assumptions.
+The review report identified two mathematical errors:
 
-**No theorem statement was weakened. No new assumption was added. No counterexample to a stated
-theorem was found.**
+1. Eq. (12), Section 2.4: \(F=\eta r\ket0\bra0+(1-r)\ket1\bra1\), inconsistent with
+   \(g(e)=\eta[r+(1-2r)e]\).
+2. Theorem 4.2, Section 4.2: the conditional-amplitude bound \(H/(sL)\) instead of
+   \(H/(s\sqrt L)\).
+
+**Neither erroneous form is present in the current 43-page baseline.** Both the v3.0.0 and v3.0.1
+sources/PDFs already contain the correct forms:
+
+\[
+F=\eta\bigl[r\ket0\bra0+(1-r)\ket1\bra1\bigr],
+\qquad
+g(e)=\eta[r+(1-2r)e],
+\tag{12}
+\]
+
+and
+
+\[
+\text{conditional amplitude}\le\frac{H}{s\sqrt L},
+\qquad
+L=\left\lceil\left(\frac{H}{s\epsilon}\right)^2\right\rceil.
+\tag{4.2}
+\]
+
+The review forms are stale or transcribed from an earlier draft. We independently re-derived both
+results, checked all downstream dependencies, and added the explicit derivations to the LaTeX so
+that the correctness is auditable. **No formula, theorem statement, constant, or numerical value
+was changed.** The Appendix H repair from v3.0.1 is preserved.
 
 | Item | Status |
 |---|---|
-| P0-1 Lemma H.1 | **VERIFIED** (repaired) |
-| P0-2 Theorem H.1 | **VERIFIED** |
-| P0-3 adaptive strict advantage | **VERIFIED** (boundary cases stated) |
-| P0-4 Theorem 4.2 | **VERIFIED** |
-| Theorems 2.1, 2.2, 2.3, 4.1, 5.1, 5.2, 5.3 | **VERIFIED** |
+| Eq. (12) and Eq. (13) | **VERIFIED** (baseline already correct; derivation added) |
+| Figure 1 | **VERIFIED** (regenerated; CSV hash unchanged) |
+| Theorem 4.2 conditional amplitude | **VERIFIED** (baseline already correct; derivation added) |
+| Theorem 4.2 conditional/joint energy orders | **VERIFIED** |
+| Lemma 4.1 / block inverse | **VERIFIED** |
+| Appendix H, Lemma H.1 repair | **VERIFIED** (preserved) |
+| Core theorems 2.1–2.3, 4.1, 5.1–5.3, H.1 | **VERIFIED** |
 | Numerical claims | **VERIFIED** |
 | Physical-device claims | **PLAUSIBLE** |
 | Novelty | **PARTIALLY PRIOR** |
 
----
-
-## 1. P0-1 — Lemma H.1
-
-### 1.1 The error
-
-The v3.0.0 proof used
-
-\[
-V<M^{4/3}\ \Longrightarrow\ \sum_t f(e_t)\le c_2V<c_2M^{4/3}\stackrel{?}{=}o(M).
-\]
-
-The last step is false: \(M^{4/3}\) is superlinear. \(V\) can be of order \(M\), and then
-\(\sum_t f(e_t)\) is not necessarily \(o(M)\). The subsequent “trivial bound” was not justified.
-
-### 1.2 The repair
-
-- **Low variance** \(V<M^{3/4}\): \(\sum_t f(e_t)\le c_2V<c_2M^{3/4}=o(M)\).
-  Let \(H_M\) be the Hellinger affinity. Then
-  \[
-  H_M=\mathbb E_0[e^{L_M/2}]
-  =\prod_t(1-a_t+a_tR(1/2))
-  =e^{-\sum_tC_{a_t}(1/2)}
-  \ge e^{-\sum_tf(e_t)}.
-  \]
-  Since \(R_M=1-\mathrm{TV}(P_0,P_1)\ge1-\sqrt{1-H_M^2}\ge H_M^2/2\),
-  \[
-  R_M\ge\frac12e^{-2\sum_tf(e_t)}=e^{-\sum_tf(e_t)-o(M)}.
-  \]
-  No tilted CLT is used.
-- **High variance** \(V\ge M^{3/4}\): the product tilted law at the common \(s_\ast\) has mean zero.
-  Berry–Esseen gives error \(O(M^{-1/8})\). The window \(\Delta_M=\sqrt{V\log M}=o(M)\) has
-  probability at least \(1/3\). The change of measure gives
-  \[
-  R_M\ge\frac13e^{-\sum_tf(e_t)-s_\ast\Delta_M}
-  =e^{-\sum_tf(e_t)-o(M)}.
-  \]
-
-The two cases are exhaustive. All constants are uniform over sequences. The conclusion (H.1) is
-unchanged. See `Lemma-H1-Repair.md` for the ten-point check.
-
-### 1.3 Status
-
-**VERIFIED.**
+**No theorem was modified, weakened, or deleted. No new counterexample to a stated theorem was
+found.**
 
 ---
 
-## 2. P0-2 — Theorem H.1
+## 1. P0-1 — Eq. (12) and the thermal-qubit opportunity effect
 
-### 2.1 Converse
+### 1.1 The reported form
 
-For each seed, Lemma H.1 gives \(R_M(s)\ge e^{-Mf_{\rm seq}(s)-o(M)}\). Jensen for the convex
-exponential, the envelope inequality \(f_{\rm seq}(s)\le\widehat f(\bar e(s))\), concavity of
-\(\widehat f\), and the budget \(\sum_sp_s\bar e(s)\le E\) give
+The review quotes
 
 \[
-R_M\ge e^{-M\widehat f(E)-o(M)}.
+F_{\rm reported}=\eta r\ket0\bra0+(1-r)\ket1\bra1.
 \]
 
-The Jensen direction is correct; the budget is per-round averaged over the seed; no total-budget
-substitution is made.
+With this \(F\),
 
-### 2.2 Achievability
+\[
+\Tr(F\rho_e)=\eta r(1-e)+(1-r)e
+\ne\eta[r+(1-2r)e].
+\]
 
-The envelope is attained by a mixture of at most two energies (Lemma H.2). If the maximizer is a
-point mass, use the constant sequence. Otherwise, use \(n_-=\lfloor\lambda_-M\rfloor\),
-\(n_+=M-n_-\), replace one \(e_+\) by \(e_-\) if the average exceeds \(E\), and draw a uniform
-random cyclic shift. The shift makes the marginal at every round equal to the time average, so the
-per-round budget holds. The Chernoff bound at \(s_\ast\) gives the matching upper bound.
+The inconsistency is real **for that form**.
 
-### 2.3 Strict advantage
+### 1.2 The baseline form
 
-Lemma H.2 gives \(\widehat f(E)<\min\{\Gamma_0,\Gamma_1\}\) for \(0<g(E)<a_\star\). The proof is
-not merely pointwise: the supremum is attained, at least one component has positive energy, and
-the strict inequalities survive the mixture and the concavity of \(g\). This covers all
-time-sharing distributions.
+The current source (`sec-general.tex`, Eq. `eq:collision`) has
 
-### 2.4 Four benchmark classes
+\[
+F=\eta r\ket0\bra0+\eta(1-r)\ket1\bra1
+=\eta\bigl[r\ket0\bra0+(1-r)\ket1\bra1\bigr].
+\]
 
-| Class | Best exponent | Relation |
+The factor \(\eta\) is outside the bracket, multiplying both terms. This is the correct form. The
+v3.0.0 PDF page 7 and the v3.0.1 PDF page 7 both typeset it this way. The reported form is not in
+the baseline.
+
+### 1.3 Independent derivation
+
+Condition on the bath initial state.
+
+- Flag \(1\to0\): bath initially \(\ket1\) (probability \(r\)), swap succeeds (probability
+  \(\eta\)). Flag probability \(\eta r\); signal input effect \(\ket0\bra0\).
+- Flag \(0\to1\): bath initially \(\ket0\) (probability \(1-r\)), swap succeeds (probability
+  \(\eta\)). Flag probability \(\eta(1-r)\); signal input effect \(\ket1\bra1\).
+
+Hence
+
+\[
+F=\eta r\ket0\bra0+\eta(1-r)\ket1\bra1
+=\eta\bigl[r\ket0\bra0+(1-r)\ket1\bra1\bigr].
+\]
+
+For input excitation \(e\),
+
+\[
+g(e)=\Tr(F\rho_e)
+=\eta[r(1-e)+(1-r)e]
+=\eta[r+(1-2r)e].
+\]
+
+### 1.4 Boundary checks
+
+- \(r=0\): \(F=\eta\ket1\bra1\), \(g(0)=0\), \(g(1)=\eta\), \(g(e)=\eta e\). No jump.
+- \(0<r<1/2\): \(g(0)=\eta r<g(1)=\eta(1-r)\). Jump.
+- \(r=1/2\): \(F=(\eta/2)I\), \(g(0)=g(1)=\eta/2\). No jump.
+
+### 1.5 Downstream
+
+- Theorem 2.2's jump criterion \(0<g(0)<g(B)\) becomes \(0<r<1/2\); the paper states this.
+- The low-energy law at \(r=0\) is \(\gamma(E)=\eta E\min_iD_i+O(E^2)\); unaffected.
+- Figure 1 uses the correct `opportunity` function; the code now asserts the \(r=0,0.2,0.5\) and
+  \(e=0,1\) boundaries. The CSV hash is unchanged.
+- A source search found no occurrence of the reported form.
+
+### 1.6 Status
+
+**VERIFIED.** The baseline was already correct; the final LaTeX adds the explicit derivation. No
+coefficient changed. See `Equation-12-Repair.md`.
+
+---
+
+## 2. P0-2 — Theorem 4.2 conditional-amplitude bound
+
+### 2.1 The reported form
+
+The review quotes
+
+\[
+\frac{H}{sL}.
+\]
+
+For \(y=L^{-1/2}\sum_{k<L}\ket k\), \(|\langle k|y\rangle|=L^{-1/2}\), not \(L^{-1}\). The
+reported form is therefore wrong.
+
+### 2.2 The baseline form
+
+The current source (`sec-dark.tex`, proof of Theorem 4.2) has
+
+\[
+\text{conditional amplitude}\le\frac{H}{s\sqrt L},
+\qquad
+L=\left\lceil\left(\frac{H}{s\epsilon}\right)^2\right\rceil.
+\]
+
+The reported \(H/(sL)\) is not in the baseline. The v3.0.0 and v3.0.1 PDFs both typeset
+\(H/(s\sqrt L)\).
+
+### 2.3 Independent derivation
+
+\[
+y=L^{-1/2}\sum_{k<L}\ket k,
+\qquad
+\|y\|=1,
+\qquad
+|\langle k|y\rangle|=L^{-1/2}.
+\]
+
+Let \(v=(B_\psi^\dagger)^{-1}y\), \(\phi=v/\|v\|\). Then
+
+\[
+1=\|y\|=\|B_\psi^\dagger v\|\le H\|v\|
+\Longrightarrow
+\|v\|\ge\frac1H.
+\]
+
+For \(0\le k<L\),
+
+\[
+|\langle\phi|B_\psi|k\rangle|
+=\frac{|\langle k|y\rangle|}{\|v\|}
+\le\frac{H}{\sqrt L}.
+\]
+
+Dividing by \(\|B_\psi\ket k\|\ge s\),
+
+\[
+\frac{|\langle\phi|B_\psi|k\rangle|}{\|B_\psi\ket k\|}
+\le\frac{H}{s\sqrt L}.
+\]
+
+With \(L=\lceil(H/(s\epsilon))^2\rceil\), this is at most \(\epsilon\). If \(L>m+1\), truncate at
+\(m+1\); the energy is at most \(m+1\), the other branch of the minimum.
+
+### 2.4 Conditional energy
+
+- Upper: \(L=O(\epsilon^{-2})\) and \(m+1\); hence \(\le C\min\{m+1,\epsilon^{-2}\}\).
+- Lower: \(L=\min\{m+1,\lfloor(s/(2H\epsilon))^2\rfloor\}\), energy
+  \(\ge L(s/(2H))^2=C\min\{m+1,\epsilon^{-2}\}\).
+- Therefore \(E_{\rm cond}=\Theta(\min\{m+1,\epsilon^{-2}\})\).
+
+### 2.5 Joint energy
+
+The joint bounds are independent of the conditional amplitude:
+
+- lower: \(L=\min\{m+1,K_q(C\epsilon)\}\);
+- upper: \(L=\min\{m+1,K_q(\epsilon/H)\}\).
+
+The joint order remains \(\min\{m+1,\sqrt{\log(1/\epsilon)}\}\). No change.
+
+### 2.6 Status
+
+**VERIFIED.** The baseline was already correct; the final LaTeX adds the normalization steps and
+the \(m+1\) truncation. No theorem statement, constant, or order changed. See
+`Theorem-42-Repair.md`.
+
+---
+
+## 3. Propagation audit
+
+### 3.1 Section 2.4
+
+| Item | Result |
+|---|---|
+| Eq. (12) | \(F=\eta[r\ket0\bra0+(1-r)\ket1\bra1]\); correct |
+| Eq. (13) | \(g(e)=\eta[r+(1-2r)e]\); consistent |
+| \(r=0\) | \(g(0)=0\), \(g(1)=\eta\); no jump |
+| \(r=1/2\) | \(g(0)=g(1)=\eta/2\); no jump |
+| \(0<r<1/2\) | \(0<g(0)<g(1)\); jump |
+| Theorem 2.2 | criterion \(0<g(0)<g(B)\); unaffected |
+| Figure 1 | code correct; regenerated; CSV hash unchanged |
+| Caption | \(\eta=0.65\), \(p_0=0.10\), \(p_1=0.35\), \(r=0,0.20\); matches code |
+
+### 3.2 Section 4.2
+
+| Item | Result |
+|---|---|
+| Lemma 4.1 | block inverse, constants; unaffected |
+| Theorem 4.2 conditional lower | \(L=\min\{m+1,\lfloor(s/(2H\epsilon))^2\rfloor\}\); unchanged |
+| Theorem 4.2 conditional upper | \(H/(s\sqrt L)\), \(L=\lceil(H/(s\epsilon))^2\rceil\); correct |
+| Joint upper/lower | unaffected |
+| Optimized pair budget | unaffected |
+| Abstract/conclusion | conditional \(\epsilon^{-2}\), joint \(\sqrt{\log(1/\epsilon)}\); correct |
+
+### 3.3 Appendix H
+
+The v3.0.1 Lemma H.1 repair is preserved:
+
+- split \(V<M^{3/4}\) / \(V\ge M^{3/4}\);
+- low-variance Hellinger bound;
+- high-variance Berry–Esseen \(M^{-1/8}\);
+- Theorem H.1 statement unchanged.
+
+No change was made to the H.1 proof in v3.0.2.
+
+---
+
+## 4. Core theorem consistency
+
+| Result | Status | Basis |
 |---|---|---|
-| Fixed-energy independent probe | \(f(E)=C_{g(E)}(s_\ast)\) | \(\le\widehat f(E)\) |
-| Deterministic preselected schedule | \(\le\widehat f(E)\) | average of \(f(e_t)\) |
-| Randomized time sharing | \(=\widehat f(E)\) | Theorem H.1 |
-| Adaptive | \(=\min\{\Gamma_0,\Gamma_1\}\) | Theorem 2.2 |
+| Theorem 2.1 | **VERIFIED** | Appendix A |
+| Theorem 2.2 | **VERIFIED** | Appendix B; Eq. (12) application checked |
+| Theorem 2.3 | **VERIFIED** | Appendix C |
+| Theorem 4.1 | **VERIFIED** | §4.1 |
+| Theorem 4.2 | **VERIFIED** | Lemma 4.1; conditional amplitude derivation; joint bounds |
+| Theorem 5.1 | **VERIFIED** | §5.1 |
+| Theorem 5.2 | **VERIFIED** | Appendix D |
+| Theorem 5.3 | **VERIFIED** | Appendix E |
+| Theorem H.1 | **VERIFIED** | Appendix H; v3.0.1 repair preserved |
 
-For \(0<g(E)<a_\star\), the adaptive exponent is strictly larger than all three preselected
-benchmarks. The theorem compares with the **strongest** benchmark, not merely the fixed-energy
-probe.
-
-### 2.5 Status
-
-**VERIFIED.** Statement unchanged; boundary cases \(g(E)=0\), \(g(E)=a_\star\), \(E=0\) stated.
-
----
-
-## 3. P0-3 — Adaptive strict advantage
-
-The paper's claims are:
-
-- Theorem 2.2: for \(0<g(E)<a_\star\), the adaptive exponent strictly exceeds that of independent
-  probes with per-use mean at most \(E\).
-- Appendix B.2: the comparison includes deterministic schedules and randomized time sharing, via
-  the envelope \(\widehat f(E)\).
-- Appendix H: the best preselected-schedule exponent is \(\widehat f(E)\); the adaptive exponent is
-  strictly larger.
-
-These are consistent. The v3.0.0 sentence “the envelope is no larger than \(C_{g(E)}(s_\ast)\)”
-was wrong in direction; it is now \(\widehat f(E)\ge f(E)=C_{g(E)}(s_\ast)\). The strict comparison
-is with the strongest benchmark, so it does not substitute the weak fixed-energy comparison for the
-stronger schedule comparison.
-
-Boundary cases: \(g(E)=0\) and \(g(E)=a_\star\) do not support strict improvement; \(E=0\) is the
-zero-budget case, treated separately. The theorem states \(E>0\) and \(0<g(E)<a_\star\).
-
-**Status: VERIFIED.**
+All hypotheses are the stated ones. Constants depend on the stated parameters. The \(o(M)\),
+\(o(n)\), and \(O(\epsilon^{-2})\), \(O(\sqrt{\log(1/\epsilon)})\) statements are uniform as
+stated. The finite-horizon and asymptotic limits are not interchanged. The zero-budget boundary is
+unchanged. The fixed peak support vs average budget distinction is unchanged. The adaptive
+advantage is against the strongest preselected benchmark, with the \(0<g(E)<a_\star\) condition.
 
 ---
 
-## 4. P0-4 — Theorem 4.2
-
-The block decomposition
-
-\[
-B_\psi=\begin{pmatrix}T&0\\G&D\end{pmatrix}
-\]
-
-is correct. \(T=\psi_0(I+N)\) with \(N^{L_0}=0\), so
-\(T^{-1}=\psi_0^{-1}\sum_{j=0}^{L_0-1}(-N)^j\). \(D=\psi_0I_Q+QK_\psi Q\) with
-\(\|QK_\psi Q\|_{\rm HS}\le\sqrt c/2\), so the Neumann series converges and
-\(\|D^{-1}\|\le2/\sqrt c\). \(G=QK_\psi P\) with \(\|G\|\le J_q\). The block inverse
-
-\[
-R=\begin{pmatrix}T^{-1}&0\\-D^{-1}GT^{-1}&D^{-1}\end{pmatrix}
-\]
-
-satisfies \(B_\psi R=RB_\psi=I\) by direct multiplication. The identities extend from finite
-sequences by density and boundedness. The norm bound depends only on \(q,c\). The conditional
-energy is \(\min\{m+1,\epsilon^{-2}\}\); the joint energy is
-\(\min\{m+1,\sqrt{\log(1/\epsilon)}\}\), with the joint frontier a two-sided bound of fixed
-additive width. The constants are not uniform as \(q\uparrow1\), as stated.
-
-**Status: VERIFIED.** No change to the statement.
-
----
-
-## 5. Other core theorems
-
-| Theorem | Status | Basis |
-|---|---|---|
-| 2.1 | **VERIFIED** | Appendix A; factorization, count sufficiency, support preservation, both directions |
-| 2.2 | **VERIFIED** | Appendix B; Lemma B.2, peak domination, minimax identity, corridor, low-energy |
-| 2.3 | **VERIFIED** | Appendix C; Lemmas C.1–C.3, conditional-pair converse, union bound |
-| 4.1 | **VERIFIED** | §4.1; filling rule, \(e^{-1}\) ratio, joint interval, \(K_q\) |
-| 5.1 | **VERIFIED** | §5.1; common substate, tower property |
-| 5.2 | **VERIFIED** | Appendix D; Lemmas D.1–D.3, exact finite LP |
-| 5.3 | **VERIFIED** | Appendix E; converse and threshold policy, both budgets |
-
-No new error was found in these proofs. The only changes are the H.1 repair, the benchmark
-direction correction in Appendix B.2, the H.1 attainment rounding clarification, and editorial
-updates (ORCID, AI disclosure, v3.0.1 URLs).
-
----
-
-## 6. Numerical audit
+## 5. Numerical audit
 
 - Six scripts run to completion (exit 0) in a clean directory.
-- CSV hashes unchanged: `E772CAB6…` (`instrument-rates.csv`), `F0F76076…`
-  (`positive_background_results.csv`).
-- Figure 4 LP optima recomputed:
+- CSV hashes unchanged:
+  - `instrument-rates.csv`: `E772CAB6…`
+  - `positive_background_results.csv`: `F0F76076…`
+- Figure 1 regenerated after adding Eq. (12) boundary assertions.
+- Figure 4 LP optima:
   - 5 calls: `0.4083796698890241`
   - 10 calls: `0.3465811146847281`
   - 20 calls: `0.2774406243974477`
-- The paper's Figure 4 markers use these three values.
-- The numbers are theoretical outputs, not experimental data.
+- All values are theoretical outputs, not experimental data.
 
 **Status: VERIFIED.**
 
 ---
 
-## 7. Errors and statement changes
+## 6. Errors found
 
-### 7.1 Errors found and corrected
+**No new error was found.** The two reported erroneous forms are not present in the current
+baseline. The baseline already contains the correct formulas. The final revision adds explicit
+derivations; it does not change the mathematics.
 
-1. Lemma H.1 low-variance inference (v3.0.0): \(V<M^{4/3}\Rightarrow\sum f=o(M)\) is false.
-   Repaired in v3.0.1.
-2. Appendix B.2 benchmark direction: “no larger” should be “no smaller”; corrected.
-3. Theorem H.1 attainment rounding: filling with \(e_+\) need not lower the average; corrected
-   with an explicit replacement and point-mass case.
-4. Appendix H \(R''\) sign: \(R\) is convex and \(s_\ast\) is its minimizer; \(R''(s_\ast)>0\).
-   Corrected (this was already corrected in v3.0.0).
+The Appendix H error from v3.0.0 (the \(V<M^{4/3}\) low-variance inference) remains repaired in
+v3.0.2.
 
-### 7.2 Statement changes
+---
 
-**None.** The theorem statements of 2.1–2.3, 4.1–4.2, 5.1–5.3, and H.1 are unchanged. The
-repair is a proof repair, not a scope change. The only textual qualification is the explicit
-statement of the boundary cases \(g(E)=0\), \(g(E)=a_\star\), \(E=0\) for the strict advantage,
-which were already implicit in the theorem's hypothesis \(0<g(E)<a_\star\).
+## 7. Statement changes
 
-### 7.3 Counterexamples
+**None.** The theorem statements, constants, orders, and numerical values are unchanged. The
+LaTeX changes are:
 
-No counterexample to a stated theorem. The counterexamples in the paper are to strengthenings or
-misreadings: dropping frontier readability, dropping trace matching, repeating a hidden mark,
-infinite-dimensional support, total versus roundwise budget, treating the joint frontier as exact,
-reading Theorem 2.3 as the full region, etc.
+1. an explicit derivation of the factor \(\eta\) in Eq. (12);
+2. explicit normalization steps for the conditional amplitude in Theorem 4.2;
+3. the \(m+1\) truncation sentence;
+4. the supplement's P0 records;
+5. the v3.0.2 URLs;
+6. boundary assertions in `instrument_rates.py`.
+
+No theorem was weakened, strengthened, or deleted.
 
 ---
 
 ## 8. Overall assessment
 
-The mathematical core is defensible under the stated assumptions. The only genuine error in
-v3.0.0 was the Lemma H.1 low-variance inference; it is repaired with a simpler and stricter
-argument. The theorem statements are unchanged. The adaptive advantage is supported against the
-strongest preselected benchmark, not merely the fixed-energy probe. Theorem 4.2 is re-verified.
+The paper is mathematically defensible under the stated assumptions. The two reported errors are
+transcription/stale-version issues, not errors in the current 43-page baseline. The final v3.0.2
+source makes both derivations explicit and preserves the v3.0.1 Appendix H repair. All core
+theorems are **VERIFIED**; no unresolved fatal gap was found.
 
-Residual risks are editorial/scope risks, not unresolved mathematical defects: partial novelty
-relative to Huang–Lami–Wilde 2024 and Hsu–Wang 2025; restrictive assumptions; two independent
-parts; no experiment; length. See `Submission-Checklist.md`.
+Residual risks are editorial/scope risks, not mathematical defects: partial novelty relative to
+Huang–Lami–Wilde 2024 and Hsu–Wang 2025; restrictive assumptions; two independent parts; no
+experiment; 44-page length. See `Submission-Checklist.md`.

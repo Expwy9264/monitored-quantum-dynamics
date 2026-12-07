@@ -1,4 +1,4 @@
-# Novelty and Prior-Art Comparison — PRX Quantum Revision (v3.0.1)
+# Novelty and Prior-Art Comparison — PRX Quantum Revision (v3.0.2)
 
 **Manuscript:** *Energy-constrained certification of monitored quantum dynamics*
 **Date:** 7 December 2026
@@ -9,6 +9,11 @@ papers, state what is genuinely new, and assess the PRX Quantum fit honestly.
 repairs the proof (split \(M^{3/4}\), Hellinger low-variance, Berry–Esseen \(M^{-1/8}\)
 high-variance). The theorem statements and the novelty assessment are unchanged. The repair
 strengthens the technical case but does not change the prior-art relation.
+
+**What changed in v3.0.2.** The review-flagged Eq. (12) and Theorem 4.2 forms are not present in
+the v3.0.1 baseline; the baseline already has the correct forms. v3.0.2 adds explicit derivations
+and boundary checks. No formula, theorem, or numerical result changed; the novelty assessment is
+unchanged.
 
 ---
 

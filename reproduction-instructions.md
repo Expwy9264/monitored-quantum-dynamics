@@ -1,7 +1,7 @@
-# Reproduction Instructions — v3.0.1
+# Reproduction Instructions — v3.0.2
 
 **Manuscript:** *Energy-constrained certification of monitored quantum dynamics*
-**Version:** v3.0.1 (final mathematical repair of v3.0.0)
+**Version:** v3.0.2 (final submission revision of v3.0.1)
 **Date:** 7 December 2026
 
 This package contains the code and data for Figures 1–4, the finite LP checks, and the numerical
@@ -12,7 +12,7 @@ values quoted in the paper. The numbers are theoretical outputs, not experimenta
 ## 1. Directory layout
 
 ```
-PRXQuantum-Final/
+PRXQuantum-Submission-Final/
 ├── reproduction-code/          # six scripts, run instructions, supplement PDF
 ├── numerical-data/             # CSVs, four figure PDFs, Figure 4 LP points, supplement
 ├── PRXQuantum-Manuscript.pdf
@@ -22,10 +22,10 @@ PRXQuantum-Final/
 └── reproduction-instructions.md
 ```
 
-The release archive is `reproduction-code-and-data-v3.0.1.zip`, SHA-256
+The release archive is `reproduction-code-and-data-v3.0.2.zip`, SHA-256
 
 ```
-105C7286AA28FD92CFA0F7AE07A79B6FE3F2F5D7FE955294F4E2D81A87597CB8
+EDE19D369B63657C0C96925EC3E13F9185B55BC11DAB5198BC2C4CED0EC1FAC8
 ```
 
 The archive keeps the legacy filename `Supplementary-Material.pdf` for the same 5-page supplement
@@ -74,15 +74,23 @@ copies in `numerical-data/`.
 | `instrument-rates.csv` | `E772CAB69A590BD6F55E1B7FFA680DF18044ED0E150AC04E9368D584BA3BE54B` |
 | `positive_background_results.csv` | `F0F76076A16912D1137D6D68361E79E65675562F52E09A3D2AA857779FD191D2` |
 
-These hashes are unchanged from v1.1.0/v2.0.0/v3.0.0.
+These hashes are unchanged from v1.1.0/v2.0.0/v3.0.0/v3.0.1.
 
-### 4.2 Headline numbers
+### 4.2 Eq. (12) boundary checks
 
-- Roundwise / total-budget exponents: `0.07033559448882` / `0.08518159226353`.
-- One-count adaptive / independent / vacuum: `0.012452950` / `0.008232719` / `0.007764902`.
-- Threshold rates at 3000 uses: `0.163888` (E=0.04), `0.160805` (E=0.0025).
-- `positive_background.py` at 10 calls: LP `0.3465811146847281`; at 20 calls:
-  `0.2774406243974477`.
+`instrument_rates.py` asserts:
+
+```python
+assert math.isclose(opportunity(0, 0.5), ETA / 2)
+assert math.isclose(opportunity(1, 0.5), ETA / 2)
+assert math.isclose(opportunity(0, 0), 0.0)
+assert math.isclose(opportunity(1, 0), ETA)
+assert math.isclose(opportunity(0, 0.20), ETA * 0.20)
+assert math.isclose(opportunity(1, 0.20), ETA * 0.80)
+```
+
+This checks the factor \(\eta\) on both terms of
+\(F=\eta[r\ket0\bra0+(1-r)\ket1\bra1]\) and the boundaries \(r=0,1/2\).
 
 ### 4.3 Figure 4 three LP optima
 
@@ -112,24 +120,25 @@ run only in the embedded `/CreationDate`; the plotted content is identical.
 
 ---
 
-## 6. What changed in v3.0.1
+## 6. What changed in v3.0.2
 
-The numerical results are unchanged. The only mathematical change is the Appendix H, Lemma H.1
-proof repair:
+The formulas and all numerical values are unchanged. The revision adds:
 
-- v3.0.0 split at \(V=M^{4/3}\) and incorrectly inferred \(\sum_t f(e_t)=o(M)\) in the
-  low-variance case;
-- v3.0.1 splits at \(V=M^{3/4}\), uses a Hellinger-affinity bound for \(V<M^{3/4}\), and
-  Berry–Esseen with error \(M^{-1/8}\) for \(V\ge M^{3/4}\).
+- an explicit derivation of the factor \(\eta\) in Eq. (12);
+- an explicit normalization derivation of the conditional amplitude \(H/(s\sqrt L)\) in
+  Theorem 4.2;
+- the \(m+1\) truncation sentence;
+- boundary assertions in `instrument_rates.py`;
+- the v3.0.2 URLs.
 
-The scripts, CSV values, and figures are unaffected. The Supplemental Material records the repair.
+The v3.0.1 Appendix H repair (\(V=M^{3/4}\) split, Hellinger low-variance, Berry–Esseen
+high-variance) is preserved.
 
 ---
 
 ## 7. Release
 
 - Repository: <https://github.com/Expwy9264/monitored-quantum-dynamics>
-- Release v3.0.1: <https://github.com/Expwy9264/monitored-quantum-dynamics/releases/tag/v3.0.1>
-- Asset: `reproduction-code-and-data-v3.0.1.zip`
-- The v3.0.0 release is retained as a historical release; it contains the pre-repair Appendix H.
-  Use v3.0.1 for the final reproduction.
+- Release v3.0.2: <https://github.com/Expwy9264/monitored-quantum-dynamics/releases/tag/v3.0.2>
+- Asset: `reproduction-code-and-data-v3.0.2.zip`
+- v3.0.0 and v3.0.1 are historical releases; use v3.0.2 for the final submission.

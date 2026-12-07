@@ -77,6 +77,14 @@ def verify():
     assert math.isclose(right, at_small_energy, abs_tol=1e-9)
     assert math.isclose(cold / 1e-8, ETA * min(D0, D1), rel_tol=1e-6)
 
+    # Eq. (12) boundary checks: eta multiplies both vacuum and excited effects.
+    assert math.isclose(opportunity(0, 0.5), ETA / 2)
+    assert math.isclose(opportunity(1, 0.5), ETA / 2)
+    assert math.isclose(opportunity(0, 0), 0.0)
+    assert math.isclose(opportunity(1, 0), ETA)
+    assert math.isclose(opportunity(0, 0.20), ETA * 0.20)
+    assert math.isclose(opportunity(1, 0.20), ETA * 0.80)
+
     for energy in (0.10, 0.03, 0.01, 0.003):
         onset = math.ceil((1 - energy) / (ETA * energy))
         for m, log_mass in enumerate(disjoint_log_survival(energy, onset + 10), 1):

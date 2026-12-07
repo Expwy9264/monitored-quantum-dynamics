@@ -1,6 +1,6 @@
 # AI Use Disclosure
 
-**Manuscript:** *Energy-constrained certification of monitored quantum dynamics* (v3.0.1)
+**Manuscript:** *Energy-constrained certification of monitored quantum dynamics* (v3.0.2)
 **Author:** Yue Wang, Sichuan University
 **ORCID:** [0009-0003-9619-2827](https://orcid.org/0009-0003-9619-2827)
 **Date:** 7 December 2026
@@ -16,14 +16,15 @@ manuscript under the heading **AI Use Disclosure**, below the Conflicts of Inter
 | Tool | Version / date | Work |
 |---|---|---|
 | OpenAI Codex | 2026; exact build not recorded | Original v1.1.0 assistance: literature search, mathematical checking, numerical scripts, drafting |
-| DeepSeek Harness coding agent | DeepSeek Flash model; exact build not recorded; 2026-12-07 | v2.0.0/v3.0.0 revisions and the v3.0.1 final mathematical repair: independent re-derivation, proof auditing, literature verification, numerical reproduction, LaTeX editing |
+| DeepSeek Harness coding agent | DeepSeek Flash model; exact build not recorded; 2026-12-07 | v2.0.0/v3.0.0/v3.0.1 revisions and the v3.0.2 final submission revision: independent re-derivation, proof auditing, literature verification, numerical reproduction, LaTeX editing |
 
 The exact OpenAI Codex build used for the original v1.1.0 draft was not recorded. The exact
 DeepSeek Harness build is not exposed in the session context; the model family and the date are
 recorded. No other AI tool was used.
 
-**The final repair was not performed by OpenAI Codex.** Codex was used only in the original
-v1.1.0 stage. The v2.0.0, v3.0.0, and v3.0.1 work was performed with DeepSeek Harness.
+**The final submission revision was not performed by OpenAI Codex.** Codex was used only in the
+original v1.1.0 stage. The v2.0.0, v3.0.0, v3.0.1, and v3.0.2 work was performed with DeepSeek
+Harness.
 
 ---
 
@@ -35,12 +36,15 @@ Literature searches; developing and checking mathematical arguments for the gene
 theorems; analyzing potential counterexamples; writing numerical and plotting scripts; drafting
 and revising the original manuscript.
 
-### DeepSeek Harness (v2.0.0, v3.0.0, and v3.0.1)
+### DeepSeek Harness (v2.0.0, v3.0.0, v3.0.1, and v3.0.2)
 
 - Independent re-derivation of the P0 items and the core theorems.
 - Proof auditing and repair, including the v3.0.1 Lemma H.1 repair: the invalid
   \(V<M^{4/3}\) low-variance inference was replaced by a \(V<M^{3/4}\) split with a Hellinger
   low-variance bound and a Berry–Esseen high-variance bound.
+- v3.0.2: explicit re-derivation of Eq. (12) from the partial swap and of the conditional
+  amplitude \(H/(s\sqrt L)\); boundary checks for \(r=0,1/2\) and the \(m+1\) truncation. No formula
+  was changed.
 - Re-verification of Theorem H.1 and Theorem 4.2.
 - Literature search and DOI/arXiv verification.
 - Re-running the six numerical scripts; recomputing the headline numbers and the Figure 4 LP
@@ -92,10 +96,11 @@ are not a substitute for peer review.
 > **AI Use Disclosure.** The author set the research direction, chose the models and claims, and is
 > responsible for the final text. OpenAI Codex (2026; exact build not recorded) assisted with
 > literature searches, mathematical checking, numerical scripts, and drafting of the original
-> v1.1.0 manuscript. The v2.0.0/v3.0.0 revision and the final mathematical repair reported here
-> used a DeepSeek Harness coding agent (DeepSeek Flash model; exact build not recorded; 7 December
-> 2026) for independent re-derivation, proof auditing, literature verification, numerical
-> reproduction, and LaTeX editing; OpenAI Codex was not used for the final repair. The author
+> v1.1.0 manuscript. The v2.0.0/v3.0.0/v3.0.1 revisions and the final v3.0.2 submission revision
+> reported here used a DeepSeek Harness coding agent (DeepSeek Flash model; exact build not
+> recorded; 7 December 2026) for independent re-derivation, proof auditing, literature
+> verification, numerical reproduction, and LaTeX editing; OpenAI Codex was not used for the final
+> submission revision. The author
 > specified the checks, reviewed the audit records, and is responsible for verifying and approving
 > the final text. The figures were plotted with Matplotlib from numerical calculations based on the
 > theoretical models. No experimental data or AI image-generation tools were used. The author takes
