@@ -11,7 +11,7 @@ reproduction package for the paper. The current version is **v3.0.0**, the PRX Q
 
 | Version | Date | Contents |
 |---|---|---|
-| **v3.0.0** (current) | 2026-12-07 | PRX Quantum revision: manuscript (42 pp with appendices), Supplemental Material (5 pp), LaTeX source, reproduction package `reproduction-code-and-data-v3.0.0.zip` |
+| **v3.0.0** (current) | 2026-12-07 | PRX Quantum revision: manuscript (43 pp with appendices), Supplemental Material (5 pp), LaTeX source, reproduction package `reproduction-code-and-data-v3.0.0.zip` |
 | v2.0.0 | 2026-12-07 | Previous revision: manuscript, Supplemental Material, source, reproduction package `reproduction-code-and-data-v2.0.0.zip` |
 | v1.1.0 | 2026-12-04 | Reproduction materials `reproduction-code-and-data-v1.1.0.zip` |
 | v1.0.0 | 2026-12-04 | Reproduction materials `reproduction-code-and-data-v1.0.0.zip` |
