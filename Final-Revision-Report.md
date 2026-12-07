@@ -214,7 +214,7 @@ v1.1.0/v2.0.0/v3.0.0.
 
 - Repository: <https://github.com/Expwy9264/monitored-quantum-dynamics>
 - Release v3.0.1: <https://github.com/Expwy9264/monitored-quantum-dynamics/releases/tag/v3.0.1>
-- Tag: `v3.0.1` (commit `9770562`)
+- Tag: `v3.0.1`
 - Asset: `reproduction-code-and-data-v3.0.1.zip`
 - SHA-256: `105C7286AA28FD92CFA0F7AE07A79B6FE3F2F5D7FE955294F4E2D81A87597CB8`
 - v3.0.0 is retained as a historical release; it contains the pre-repair Appendix H. v3.0.1 is

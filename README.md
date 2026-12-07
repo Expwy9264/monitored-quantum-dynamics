@@ -79,7 +79,7 @@ The audit used Tectonic 0.16.9. The delivered PDF is compiled from `manuscript.t
 
 - Repository: <https://github.com/Expwy9264/monitored-quantum-dynamics>
 - Release v3.0.1: <https://github.com/Expwy9264/monitored-quantum-dynamics/releases/tag/v3.0.1>
-- Tag `v3.0.1` (commit `9770562`); asset `reproduction-code-and-data-v3.0.1.zip`
+- Asset: `reproduction-code-and-data-v3.0.1.zip`
 - v3.0.0 is retained as a historical release with the pre-repair Appendix H.
 
 ## 8. Key correction
