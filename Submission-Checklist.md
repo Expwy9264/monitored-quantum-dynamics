@@ -113,7 +113,7 @@ theorem was found.
 - [x] All cited keys have entries; no uncited entries.
 - [x] Data Availability Statement present; no experimental data.
 - [x] ORCID included in the manuscript, supplement, cover letter, and DAS.
-- [x] GitHub release v3.0.1: tag `v3.0.1` (commit `9770562`), asset `reproduction-code-and-data-v3.0.1.zip`.
+- [x] GitHub release v3.0.1: tag `v3.0.1`, asset `reproduction-code-and-data-v3.0.1.zip`.
 - [x] v3.0.0 retained as a historical release; v3.0.1 is the corrected version.
 
 ---
