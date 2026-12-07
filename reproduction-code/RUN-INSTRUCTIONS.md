@@ -1,9 +1,9 @@
-# RUN INSTRUCTIONS — reproduction package v3.0.0 (PRX Quantum revision)
+# RUN INSTRUCTIONS — reproduction package v3.0.1 (PRX Quantum final revision)
 
 This directory is based on `reproduction-code-and-data-v1.1.0.zip` and is released as
-`reproduction-code-and-data-v3.0.0.zip` with the PRX Quantum revision of the paper. The numerical
-results are unchanged from v1.1.0/v2.0.0. Three checking/documentation fixes were applied after
-the earlier numerical audit:
+`reproduction-code-and-data-v3.0.1.zip` with the final PRX Quantum revision of the paper. The
+numerical results are unchanged from v1.1.0/v2.0.0. Three checking/documentation fixes were
+applied after the earlier numerical audit:
 
 1. `instrument_rates.py`: the docstring refers to Figure 1 (the collision figure).
 2. `positive_background.py`: prints the vacuum exponent at 9 digits and reports a non-binding
@@ -80,4 +80,7 @@ are theoretical outputs, not experimental data.
 * `generate_positive_figure.py` prints nothing and exits 0.
 
 The PRX Quantum revision adds the verification records in
-`Supplementary-Material.pdf`; the numerical content of the supplement is unchanged.
+`Supplementary-Material.pdf`; the numerical content of the supplement is unchanged. Version 3.0.1
+repairs the proof of Lemma H.1 in Appendix H (the \(V<M^{4/3}\) low-variance inference in v3.0.0
+was invalid; the final proof uses \(V<M^{3/4}\) and a Hellinger-affinity argument). The scripts and
+CSV values are unchanged.
