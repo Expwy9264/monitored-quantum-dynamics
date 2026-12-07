@@ -1,0 +1,202 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\title{Supplemental Material: Fixed positive background,\\ finite-use optimization, and reproduction\\
+\large Accompanying \emph{Energy-constrained certification of monitored quantum dynamics}}
+\author{Yue Wang\\[2pt]\small Sichuan University}
+\date{}
+\hypersetup{pdftitle={Supplemental Material: Fixed positive background, finite-use optimization, and reproduction}}
+\begin{document}
+\maketitle
+
+\section{Model and result}\label{sec:model}
+
+Let $1/2<q<1$ and $0<p_0<p_1<1$. This supplement gives the finite-use optimization and numerical
+details for the one-count amplifier application of the main article. The hypotheses specify the
+probability $p_i$ of a missed number restoration after a herald of exactly one idler photon. All
+other heralds give a parameter-independent erasure. The signal input is supported on the vacuum and
+one-photon levels. Its mean number $e\in[0,1]$ gives the one-count opportunity rate
+\begin{equation}\label{eq:a}
+ a(e)=a_0+(a_1-a_0)e,\qquad a_0=q(1-q),\qquad a_1=2q^2(1-q).
+\end{equation}
+On an opportunity the recovery bit is Bernoulli$(p_i)$. The controls may use quantum references,
+previous heralds, feed-forward, and a final measurement. The energy constraint is
+$\E_i e_t\le E$ for \emph{each} use $t$ and under \emph{each} hypothesis $i=0,1$. It averages over
+all histories, with no per-history mean cap other than the one-photon support restriction.
+
+The adjacent-number probe entangles the two signal numbers with orthogonal reference labels.
+Measuring the label after each call and comparing signal input and output number reads the
+Bernoulli bit on an opportunity. Conversely, reveal the hidden recovery bit to a simulator and
+refine the transcript by including the controller's actual classical outcomes. Conditioned on this
+complete history, the quantum state is independent of $p_i$: the only parameter-dependent factors
+in its unnormalized state are $p_i$ and $1-p_i$. This includes reference and controller memory.
+Each refinement preserves the one-photon support, because positive substates of a supported state
+have the same support restriction. The mean energy averaged over the complete histories equals the
+actual average by linearity. Thus a simulator can generate the conditional state and any
+supplementary classical outcomes from the controlled classical erasure/bit experiment. The
+adjacent-number probe realizes that experiment with the same costs. All classical likelihood
+ratios below concern this complete experiment. This reduction does not assume that each refined
+history obeys mean energy at most $E$; it is the instrument reduction of Theorem~2.1 of the main
+article specialized to the one-count model.
+
+Write $D_i=d(p_i\|p_{1-i})$ for Bernoulli relative entropy. Let
+$Q_i^a=(1-a,a(1-p_i),ap_i)$ and
+\begin{equation}\label{eq:C}
+ C_a(s)=-\log\sum_z Q_0^a(z)^{1-s}Q_1^a(z)^s,\qquad
+ C(s)=C_{a_1}(s),\qquad 0\le s\le1 .
+\end{equation}
+All logarithms are natural. $C(s)$ is strictly concave, vanishes at the endpoints, and has a unique
+interior maximum $C_{\rm pk}=C(s_\ast)$. Its maximizing tilt $s_\ast$ is the same for all positive
+$a$.
+
+\begin{theorem}[Specialization of Theorem~2.2]\label{thm:main}
+For $0<E\le1$ the optimal equal-prior error $R_M^*(E)$ satisfies
+\begin{equation}\label{eq:exp}
+ \lim_{M\to\infty}-M^{-1}\log[2R_M^*(E)]
+ =\min\{\Gamma_0,\Gamma_1\},
+\end{equation}
+where
+\begin{equation}\label{eq:G}
+ \Gamma_0=\max_{0\le s\le1}\min\{C(s),s\,a(E)D_0\},\qquad
+ \Gamma_1=\max_{0\le s\le1}\min\{C(s),(1-s)a(E)D_1\}.
+\end{equation}
+At $E=0$ the exponent is $C_{a_0}(s_\ast)$. For $0<E<1$ the optimal adaptive exponent is strictly
+above $C_{a(E)}(s_\ast)$, the optimal independent-probe exponent.
+\end{theorem}
+
+The two terms give the limitations from prefixes typical of hypothesis $0$ and hypothesis $1$. The
+peak exponent is attained exactly when
+\begin{equation}\label{eq:sat}
+ a(E)\ \ge\ \max\left\{\frac{C_{\rm pk}}{s_\ast D_0},
+                       \frac{C_{\rm pk}}{(1-s_\ast)D_1}\right\}.
+\end{equation}
+If the first inequality fails, solve $C(s)=s a(E)D_0$ on $(s_\ast,1)$ for $\Gamma_0=C(s)$. If the
+second fails, solve $C(s)=(1-s)a(E)D_1$ on $(0,s_\ast)$ for $\Gamma_1$. These are scalar monotone
+crossing searches.
+
+\section{Exact finite-use benchmark}\label{sec:lp}
+
+Let $u=(j,k)$ be the cumulative numbers of restored and missed opportunities. Given equal priors,
+the posterior $\pi_i(u)$ depends only on $u$, since the likelihood ratio is
+\begin{equation}\label{eq:w}
+ w(u)=\left(\frac{1-p_1}{1-p_0}\right)^j\left(\frac{p_1}{p_0}\right)^k .
+\end{equation}
+Use the prior-mixture occupancy $x_{t,u}$ and the prior-mixture spend $z_{t,u}$, with
+$0\le z_{t,u}\le x_{t,u}$ and initial occupancy one at $(0,0)$. Define opportunity flux
+$b_{t,u}=a_0x_{t,u}+(a_1-a_0)z_{t,u}$ and
+$\bar p(u)=\pi_0(u)p_0+\pi_1(u)p_1$. Its outgoing fluxes to counts $u$, $u+(1,0)$, and
+$u+(0,1)$ are
+\begin{equation}\label{eq:flux}
+ x_{t,u}-b_{t,u},\qquad (1-\bar p(u))b_{t,u},\qquad \bar p(u)b_{t,u}.
+\end{equation}
+Impose occupancy conservation and, for $i=0,1$ and $0\le t<M$, the two constraints
+\begin{equation}\label{eq:budget}
+ \sum_u 2\pi_i(u)z_{t,u}\le E .
+\end{equation}
+The factor $2$ is the inverse prior. With equal priors $\pi_i=1/2$ and
+$z_{t,u}=x_{t,u}e_{t,u}$, the per-hypothesis energy is
+\begin{equation}\label{eq:prior}
+ \sum_u P_i(u)e_{t,u}=2\sum_u\pi_i(u)z_{t,u}.
+\end{equation}
+Minimize
+\begin{equation}\label{eq:obj}
+ \sum_u x_{M,u}\min_i\pi_i(u).
+\end{equation}
+
+\begin{lemma}[Exactness]\label{lem:lp}
+Every full-history policy satisfying the averaged budgets yields feasible variables $(x,z)$ with
+objective at most twice its Bayes error. Conversely, every feasible $(x,z)$ is realized by a
+policy with the same objective and budgets.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+For the first direction, condition the prior-mixture law on the count $u$. The conditional quantum
+state is common to both hypotheses by the refinement argument of \S\ref{sec:model}, so the
+controller's mean energy $e_{t,u}$ is well defined. Set $z_{t,u}=x_{t,u}e_{t,u}$; the opportunity
+flux is $x_{t,u}a(e_{t,u})=b_{t,u}$, and the outgoing fluxes are \eqref{eq:flux}. The budget
+\eqref{eq:budget} is the per-hypothesis averaged energy. The terminal loss is the smaller
+posterior. For the second direction, at state $u$ use the adjacent-number probe of mean
+$e_{t,u}=z_{t,u}/x_{t,u}$ when $x_{t,u}>0$. Its opportunity probability is
+$a_0+(a_1-a_0)e_{t,u}=b_{t,u}/x_{t,u}$, so it realizes the prescribed transitions; the recovery
+bit is read exactly, and a missed restoration is declared at once. The budget \eqref{eq:budget} is
+exactly the per-hypothesis averaged energy. Thus the finite LP is exact for the stated model,
+including arbitrary quantum memories, because the reduction of the main article applies before the
+conditioning on $u$.
+\end{proof}
+
+The LP is finite for fixed $M$: the number of $u$ with $j+k\le M$ is $O(M^2)$, so the number of
+variables is $O(M^3)$. The displayed solutions were checked by an independent LP implementation;
+the budgets bind at $E$ and the optimum is attained.
+
+\section{Numerical benchmarks and reproduction}\label{sec:num}
+
+The accompanying Python program evaluates both scalar exponent crossings, propagates probabilities
+for independent probes and two finite-budget thresholds, and checks selected horizons with the LP.
+The finite threshold rules start from baseline $E/2$ and allocate remaining mean energy in order of
+likelihood distance to a center. They allow a fractional boundary action so neither budget is
+violated. One center is fixed at zero; the other uses the center of the likelihood corridor of the
+main article with $v_i=0.9\,a(E/2)D_i$. Widths are calibrated to each round's exact distributions.
+These finite policies are feasible comparisons. The exact exponent follows separately from the
+constant-offset corridor and the suffix converse.
+
+Numerical example. For the one-count amplifier with $q=0.8$, $p_0=0.10$, $p_1=0.35$ and $E=0.10$,
+the exact adaptive and independent exponents are $0.012452950$ and $0.008232719$ per call,
+respectively. Condition \eqref{eq:sat} holds there at every positive budget. The vacuum exponent is
+$0.007764902$. For a case with a binding directional limit, take $q=0.8$, $p_0=0.001$, $p_1=0.35$,
+and $E=0.10$. The adaptive exponent is $0.052142682$, below the peak $0.052685748$; peak saturation
+starts at $E\simeq0.230721$.
+
+\begin{center}
+\begin{tabular}{rcccc}
+\hline
+Calls & Independent & Centered threshold & Moving threshold & Optimum LP\\
+\hline
+10  & 0.349490 & 0.348044 & 0.348044 & 0.346581\\
+20  & 0.282839 & 0.279651 & 0.279651 & 0.277441\\
+100 & 0.099887 & 0.093608 & 0.095635 & ---\\
+200 & 0.034909 & 0.028137 & 0.030263 & ---\\
+400 & 0.005154 & 0.002416 & 0.002913 & ---\\
+\hline
+\end{tabular}
+\end{center}
+These equal-prior errors are for the first parameter set and count every call, including erasures.
+The two hypotheses separately satisfy the per-call mean constraint in the recursion. A dash
+indicates an unevaluated finite LP rather than a claim of finite optimality for a threshold policy.
+The LP values at 10 and 20 calls were independently reproduced to better than $4\times10^{-10}$.
+
+\paragraph{Reproduction files.}
+\begin{sloppypar}
+The reproduction package contains the scripts \texttt{audit-count-compression.py},
+\texttt{budget\_comparison.py}, \texttt{instrument\_rates.py}, \texttt{reproduce.py},
+\texttt{positive\_background.py}, and \texttt{generate\_positive\_figure.py}; the data files
+\texttt{instrument-rates.csv} and \texttt{positive\_background\_results.csv}; and
+\texttt{RUN-INSTRUCTIONS.md}. The scripts require Python 3 with NumPy, SciPy, and Matplotlib. They
+are deterministic; no random seeds are needed. The figures in the main article are regenerated by
+these scripts. The archive of the v2.0.0 release is available at
+\href{https://github.com/Expwy9264/monitored-quantum-dynamics/releases/tag/v2.0.0}{the v2.0.0
+release page}. The numerical values are theoretical outputs, not experimental data.
+\end{sloppypar}
+
+\paragraph{Related theory.}
+\begin{sloppypar}
+The fixed-length binary controlled-sensing result of Nitinawarat, Atia, and Veeravalli
+(\href{https://doi.org/10.1109/TAC.2013.2261188}{IEEE Trans.\ Autom.\ Control \textbf{58}, 2451
+(2013)}) allows the best single action at each call and attains its Chernoff exponent with an
+open-loop strategy. Our averaged constraint prevents using peak energy on every history. The
+directional converse accounts for the rate at which a small prior can arise under a limited mean
+budget and its subsequent test with the peak experiment. The region-achievability principle for a
+family of expected budget constraints is due to Hsu and Wang
+(\href{https://doi.org/10.1109/TIT.2025.3588527}{IEEE Trans.\ Inf.\ Theory \textbf{71}, 6546
+(2025)}, Theorem~2); the present one-count LP is the finite-horizon, roundwise-budget analogue.
+Energy-constrained channel discrimination and its upper bounds are discussed by
+\href{https://doi.org/10.1007/s11005-020-01297-7}{Wilde \emph{et al.}\ (2020)} and
+\href{https://doi.org/10.1103/fypm-kjt6}{Huang \emph{et al.}\ (2026)}.
+\end{sloppypar}
+
+\end{document}

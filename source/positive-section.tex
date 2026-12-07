@@ -1,0 +1,36 @@
+\subsection{Positive-background example and finite-use risks}\label{sec:positive-exact}
+
+For the one-count amplifier on input support $\{\ket0,\ket1\}$ and gain parameter $q>1/2$,
+adjacent-number labels read the restoration bit, and the opportunity curve is
+\begin{equation}\label{eq:gone-again}
+ g(e)=q(1-q)\,[1+(2q-1)e],\qquad 0\le e\le1 .
+\end{equation}
+Theorem~\ref{thm:positive} therefore gives the exact exponent for Bernoulli mark laws
+$0<p_0<p_1<1$, and \eqref{eq:jump-criterion} gives the discontinuity. The maximizer $s_\ast$ of
+$C$ is independent of $a$, so the saturation condition can be checked from the two scalar
+crossings described in the Supplemental Material.
+
+\paragraph{Finite horizons.}
+A finite linear program optimizes the prior-mixture probability and energy spent at each pair of
+restored and missed counts. Its terminal loss is the smaller posterior, and it imposes both
+averaged budgets at every round. We solve this program through the displayed 20-call point. At
+longer horizons we report risks achieved by calibrated thresholds, evaluated by deterministic
+probability propagation, without asserting finite optimality. The finite LP and its numerical
+solution are documented in the Supplemental Material \cite{supp}.
+
+For $q=0.8$, $p_0=0.10$, $p_1=0.35$ and $E=0.10$, the exact adaptive exponent is $0.012452950$
+per call and equals the peak exponent. The independent-probe exponent is $0.008232719$, and the
+vacuum exponent is $0.007764902$. For $p_0=0.001$ with the other parameters fixed, the adaptive
+exponent is $0.052142682$, below the peak $0.052685748$. These are model predictions with a fixed
+restoration mechanism and calibrated parameters; the reproduction package recomputes them from the
+scalar formulas.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.98\linewidth]{positive-background-figure.pdf}
+\caption{The one-count instrument at fixed positive background ($q=0.8$, $p_0=0.10$,
+$p_1=0.35$). Left, exact asymptotic exponents versus budget. The open marker is the
+positive-budget right limit and the filled marker gives the exact vacuum value. Right, equal-prior
+finite-sample errors at $E=0.10$. Curves compare independent probes with achievable centered and
+moving thresholds. The three markers at 5, 10, and 20 calls are LP optima. Every call counts,
+including erasures.}\label{fig:positive}
+\end{figure}
